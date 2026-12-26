@@ -1,8 +1,8 @@
-import { Message, File, Attachement } from './message'
-import { Channel } from './channel'
-import { User } from './user'
-import getMetadata, { getNameFromUser, unescapeStr } from './metadata'
+import type { Channel } from './channel'
 import emoji from './emoji'
+import type { Attachement, File, Message } from './message'
+import getMetadata, { getNameFromUser, unescapeStr } from './metadata'
+import type { User } from './user'
 
 /** Options of Markdown. */
 export type MarkdownOptions = {
@@ -40,7 +40,7 @@ const replaceChannelId = (
   text: string,
   channels: Map<string, Channel>
 ): string => {
-  return text.replace(/\<#(.*?)\|(.*?)\>/g, (_, $1, $2) => {
+  return text.replace(/<#(.*?)\|(.*?)>/g, (_, $1, $2) => {
     const channel = channels.get($1)
     if (channel) {
       return `\`#${channel.name}\``
@@ -56,7 +56,7 @@ const replaceChannelId = (
  * @returns Replaced text.
  */
 const replaceEmoji = (text: string): string => {
-  return text.replace(/\:["']?([a-zA-Z0-9_\-]+)["']?\:/g, (match) => {
+  return text.replace(/:["']?([a-zA-Z0-9_-]+)["']?:/g, (match) => {
     // On Slack `-` but the short name is` _`, e.g. `:flag-gb:` -> `:flag_gb:`
     const str = match.replace('-', '_')
     return emoji.shortnameToUnicode(str)

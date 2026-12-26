@@ -11,6 +11,7 @@ jobs:
       - name: Setup Node.js and pnpm with mise
         uses: jdx/mise-action@v5
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
       - run: pnpm run tsc
       - run: pnpm test
         env:

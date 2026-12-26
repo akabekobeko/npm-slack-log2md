@@ -1,11 +1,13 @@
-import { describe, test, expect } from 'vitest'
-import { readUsers, readMessages } from './log2md'
+import { describe, expect, test } from 'vitest'
+import { readMessages, readUsers } from './log2md'
 import getMetadata from './metadata'
 
 describe('getMetadata', () => {
   test('Metadata', async () => {
     const users = await readUsers('../examples/data')
-    const messages = await readMessages('../examples/data/general/messages.json')
+    const messages = await readMessages(
+      '../examples/data/general/messages.json'
+    )
 
     let data = getMetadata(messages[0], users)
     expect(data.time).toBe('13:43')

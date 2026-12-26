@@ -68,7 +68,5 @@ packages/slack-log2md/README.md
 packages/slack-log2md/LICENSE
 package-lock.json
 !.gitignore
-!.prettierrc
-!.prettierignore
 !.github/
 mise.local.toml

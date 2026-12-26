@@ -1,6 +1,6 @@
-import fs from 'fs'
-import util from 'util'
-import log2md, { Log2MdOptions, IgnoreMessage } from './log2md'
+import fs from 'node:fs'
+import util from 'node:util'
+import log2md, { type IgnoreMessage, type Log2MdOptions } from './log2md'
 
 /** Options of slack-log2md. */
 export type Options = {
@@ -66,7 +66,7 @@ const slackLog2Md = async (
     const mkdirAsync = util.promisify(fs.mkdir)
     try {
       await mkdirAsync(dest)
-    } catch (err) {
+    } catch {
       dest = src
     }
   }

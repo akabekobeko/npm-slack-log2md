@@ -1,12 +1,12 @@
-import fs from 'fs'
-import path from 'path'
-import util from 'util'
-import parseChannel, { Channel } from './channel'
-import parseUser, { User } from './user'
-import parseMessage, { Message } from './message'
-import messagesToMarkdown, { MarkdownOptions } from './markdown'
+import fs from 'node:fs'
+import path from 'node:path'
+import util from 'node:util'
+import parseChannel, { type Channel } from './channel'
 import Logger from './logger'
-import { tsToDate, formatDate } from './metadata'
+import messagesToMarkdown, { type MarkdownOptions } from './markdown'
+import parseMessage, { type Message } from './message'
+import { formatDate, tsToDate } from './metadata'
+import parseUser, { type User } from './user'
 
 const readFileAsync = util.promisify(fs.readFile)
 const readdirAsync = util.promisify(fs.readdir)
@@ -236,14 +236,13 @@ const convertChannelMessagesSameDay = async (
   const opts: MarkdownOptions = {
     addUniqueMessageId: options.addUniqueMessageId
   }
-  for (const logName of logs.keys()) {
-    const messages = logs.get(logName)!
+  for (const [logName, messages] of logs) {
     const table = messagesToMarkdown(messages, channels, users, opts)
     const markdown = `# ${logName}\n\n${table}`
     const logFileName = createLogFileName(
       channelName,
       logName,
-      options.githubWiki!
+      options.githubWiki
     )
     const destFilePath = path.join(dest, `${logFileName}.md`)
     await writeFileASync(destFilePath, markdown)
@@ -315,7 +314,7 @@ const convertChannelMessages = async (
     const logFileName = createLogFileName(
       channelName,
       logName,
-      options.githubWiki!
+      options.githubWiki
     )
     const destFilePath = path.join(dest, `${logFileName}.md`)
     await writeFileASync(destFilePath, markdown)

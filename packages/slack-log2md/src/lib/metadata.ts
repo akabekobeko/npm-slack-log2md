@@ -1,5 +1,5 @@
-import { Message } from './message'
-import { User } from './user'
+import type { Message } from './message'
+import type { User } from './user'
 
 /** Message metadata. */
 export type Metadata = {
@@ -34,11 +34,11 @@ export const formatDate = (
   const s = isUTC ? date.getUTCSeconds() : date.getSeconds()
 
   let str = format.replace(/YYYY/g, String(Y))
-  str = str.replace(/MM/g, ('0' + M).slice(-2))
-  str = str.replace(/DD/g, ('0' + D).slice(-2))
-  str = str.replace(/hh/g, ('0' + h).slice(-2))
-  str = str.replace(/mm/g, ('0' + m).slice(-2))
-  str = str.replace(/ss/g, ('0' + s).slice(-2))
+  str = str.replace(/MM/g, `0${M}`.slice(-2))
+  str = str.replace(/DD/g, `0${D}`.slice(-2))
+  str = str.replace(/hh/g, `0${h}`.slice(-2))
+  str = str.replace(/mm/g, `0${m}`.slice(-2))
+  str = str.replace(/ss/g, `0${s}`.slice(-2))
 
   str = str.replace(/M/g, String(M))
   str = str.replace(/D/g, String(D))
@@ -87,10 +87,11 @@ export const formatDate = (
   str = str.replace(/B/g, monthFullNames[M])
 
   // milliSeconds
-  if (str.match(/S/g)) {
+  const matchesS = str.match(/S/g)
+  if (matchesS) {
     const S = date.getUTCMilliseconds()
-    const ms = ('00' + S).slice(-3)
-    for (let i = 0, max = str.match(/S/g)!.length; i < max; ++i) {
+    const ms = `00${S}`.slice(-3)
+    for (let i = 0, max = matchesS.length; i < max; ++i) {
       str = str.replace(/S/, ms.substring(i, i + 1))
     }
   }

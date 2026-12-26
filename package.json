@@ -10,9 +10,14 @@
   "packageManager": "pnpm@12.31.0",
   "scripts": {
     "test": "pnpm --filter slack-log2md run test",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
     "tsc": "pnpm --recursive run tsc",
     "build": "pnpm --filter slack-log2md run build",
     "watch": "pnpm --filter slack-log2md run watch",
     "examples": "pnpm --filter examples-slack-log2md run js && pnpm --filter examples-slack-log2md run ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
   }
 }

@@ -1,5 +1,5 @@
 import { Command } from 'commander'
-import slackLog2Md, { Options } from '../lib/index'
+import slackLog2Md from '../lib/index'
 
 /**
  * Parse the arguments of command line interface.
@@ -60,8 +60,8 @@ See also:
     githubWiki: !!opts.githubWiki,
     addUniqueMessageId: !!opts.addUniqueMessageId,
     ignore: {
-      channelLogin: opts.ignoreChannelLogin,
-    },
+      channelLogin: opts.ignoreChannelLogin
+    }
   }
 }
 
