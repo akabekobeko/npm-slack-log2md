@@ -97,7 +97,7 @@ Options:
 Sample code:
 
 ```js
-const slackLog2Md = require('slack-log2md');
+const slackLog2Md = require("slack-log2md");
 
 const options = {
   report: true,
@@ -105,12 +105,12 @@ const options = {
   githubWiki: true,
   addUniqueMessageId: false,
   ignore: {
-    channelLogin: true
-  }
+    channelLogin: true,
+  },
 };
 
-slackLog2Md('./logs', './dest', options).catch((err) => {
-  console.error(err)
+slackLog2Md("./logs", "./dest", options).catch((err) => {
+  console.error(err);
 });
 ```
 
