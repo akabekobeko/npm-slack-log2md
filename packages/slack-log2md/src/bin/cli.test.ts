@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseArgv } from "./cli";
+import { parseArgv } from "./cli.js";
 
 describe("CLI", () => {
   describe("input", () => {

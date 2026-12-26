@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import parseUser from "./user";
+import parseUser from "./user.js";
 
 describe("parseUser", () => {
   test("Parse", () => {

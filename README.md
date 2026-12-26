@@ -94,10 +94,12 @@ Options:
 |addUniqueMessageId|`Boolean`|`false`|Add unique identifier for a message. Set the time in the `Time` field to `<span id ="XXXX">21:34</span>`.|
 |ignore.channelLogin|`Boolean`|`false`|Specifies the type of message to ignore.|
 
+This package is ES Modules only. `slackLog2Md` is exported as both the default export and a named export.
+
 Sample code:
 
 ```js
-const slackLog2Md = require("slack-log2md");
+import slackLog2Md from "slack-log2md";
 
 const options = {
   report: true,
@@ -112,6 +114,12 @@ const options = {
 slackLog2Md("./logs", "./dest", options).catch((err) => {
   console.error(err);
 });
+```
+
+To load it from CommonJS, use the named export.
+
+```js
+const { slackLog2Md } = require("slack-log2md");
 ```
 
 # Development

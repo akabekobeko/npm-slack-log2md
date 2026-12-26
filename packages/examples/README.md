@@ -12,7 +12,7 @@ $ pnpm install
 
 ## Usage
 
-`js` is JavaScript (CommonJS). `ts` is TypeScript (ES Modules) running on Node.js directly.
+`js` is JavaScript. `ts` is TypeScript running on Node.js directly. Both are ES Modules.
 Both scripts build the local `slack-log2md` before running.
 
 ```shell

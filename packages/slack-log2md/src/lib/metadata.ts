@@ -1,5 +1,5 @@
-import type { Message } from "./message";
-import type { User } from "./user";
+import type { Message } from "./message.js";
+import type { User } from "./user.js";
 
 /** Message metadata. */
 export type Metadata = {

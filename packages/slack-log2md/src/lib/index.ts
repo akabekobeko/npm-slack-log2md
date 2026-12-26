@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import util from "node:util";
-import log2md, { type IgnoreMessage, type Log2MdOptions } from "./log2md";
+import log2md, { type IgnoreMessage, type Log2MdOptions } from "./log2md.js";
 
 /** Options of slack-log2md. */
 export type Options = {
@@ -75,5 +75,5 @@ const slackLog2Md = async (
   return log2md(src, dest, opts);
 };
 
+export { slackLog2Md };
 export default slackLog2Md;
-module.exports = slackLog2Md;

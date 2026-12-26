@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { readMessages, readUsers } from "./log2md";
-import getMetadata from "./metadata";
+import { readMessages, readUsers } from "./log2md.js";
+import getMetadata from "./metadata.js";
 
 describe("getMetadata", () => {
   test("Metadata", async () => {
