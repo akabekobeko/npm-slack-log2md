@@ -183,7 +183,22 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  packages/examples:
+    dependencies:
+      slack-log2md:
+        specifier: workspace:*
+        version: link:../slack-log2md
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/slack-log2md:
     dependencies:
       commander:
         specifier: ^12.1.0

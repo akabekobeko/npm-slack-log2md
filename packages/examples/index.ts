@@ -1,4 +1,4 @@
-import slackLog2Md, { Options } from 'slack-log2md'
+import slackLog2Md, { type Options } from 'slack-log2md'
 
 const options: Options = {
   report: true,
@@ -11,4 +11,5 @@ const options: Options = {
 
 slackLog2Md('./data', './dest', options).catch((err) => {
   console.error(err)
+  process.exitCode = 1
 })
