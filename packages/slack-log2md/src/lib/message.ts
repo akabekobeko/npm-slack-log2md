@@ -1,42 +1,42 @@
 /** Reaction to the message. */
 export type Reaction = {
   /** Predefined reaction name. e.g. `clap`. */
-  name: string
+  name: string;
   /** Identifier collection of users who have reacted. */
-  users: string[]
+  users: string[];
   /** Number of reactions. */
-  count: number
-}
+  count: number;
+};
 
 /** Information for examining the reply message for a message. */
 export type Reply = {
   /**  Identifier of the user. */
-  user: string
+  user: string;
   /** Post date (UNIX Timestamp). e.g. `1569458609.000200`. JSON: 'ts'. */
-  timeStamp: string
-}
+  timeStamp: string;
+};
 
 /** User profile. */
 export type UserProfile = {
   /** Avatar hash (Image data?). JSON: 'avatar_hash'. */
-  avatarHash: string
+  avatarHash: string;
   /** Accout image URL (72.72). `/` is escaped = `\/`. JSON: 'image_72'. */
-  image72: string
+  image72: string;
   /** First name. JSON: 'first_name'. */
-  firstName: string
+  firstName: string;
   /** Real name. JSON: 'real_name'. */
-  realName: string
+  realName: string;
   /** Display name. JSON: 'display_name'. */
-  displayName: string
+  displayName: string;
   /** Identifier of team. */
-  team: string
+  team: string;
   /** Account name. */
-  name: string
+  name: string;
   /** `true` for restricted users. JSON: 'is_restricted'. */
-  isRestricted: boolean
+  isRestricted: boolean;
   /** `true` for ultra restricted users. JSON: 'is_ultra_restricted'. */
-  isUltraRestricted: boolean
-}
+  isUltraRestricted: boolean;
+};
 
 /**
  * An attached files to the message.
@@ -44,8 +44,8 @@ export type UserProfile = {
  */
 export type File = {
   /** Permanent link for the file. */
-  permalink: string
-}
+  permalink: string;
+};
 
 /**
  * An attached messages to the message.
@@ -54,68 +54,68 @@ export type File = {
  */
 export type Attachement = {
   /** A plain-text summary of the attachment. This text will be used in clients that don't show formatted text (eg. IRC, mobile notifications) and should not contain any markup. */
-  fallback: string
+  fallback: string;
   /** This is optional text that appears above the message attachment block. */
-  pretext: string
+  pretext: string;
   /** This is the main text in a message attachment, and can contain standard message markup. */
-  text: string
-}
+  text: string;
+};
 
 /** Message on channel. */
 export type Message = {
   /**  Identifier of the user who posted the message. */
-  user: string
+  user: string;
   /** Type of message. e.g. `message`. */
-  type: string
+  type: string;
   /** Sub type of message. e,g. `channel_join`. */
-  subtype?: string
+  subtype?: string;
   /** Post date and time (UNIX Timestamp). e.g. `1569458609.000200`. JSON: 'ts'. */
-  timeStamp: string
+  timeStamp: string;
   /** Message body text. Replaced special links: Channel = `<#CHANNELID>`, User = `<@USERID>`, Link = `<URL>`. */
-  text: string
+  text: string;
   /** Reactions to the message. */
-  reactions: Reaction[]
+  reactions: Reaction[];
   /** Replies to the message. */
-  replies: Reply[]
+  replies: Reply[];
   /** An attached files to the message */
-  files: File[]
+  files: File[];
   /** An attached messages to the message */
-  attachments: Attachement[]
+  attachments: Attachement[];
   /** Purpose text. Replaced special links. */
-  purpose?: string
+  purpose?: string;
   /** Identifier of client message (UUID?). JSON: 'client_msg_id'. */
-  clientMessageId?: string
+  clientMessageId?: string;
   /** Identifier of team. */
-  team?: string
+  team?: string;
   /** Identifier of user team. JSON: `user_team`. */
-  userTeam?: string
+  userTeam?: string;
   /** Identifier of source team. JSON: `source_team`. */
-  sourceTeam?: string
+  sourceTeam?: string;
   /** User profile. JSON: `user_profile`. */
-  userProfile?: UserProfile
+  userProfile?: UserProfile;
   /** Identifier of the user who invited this user. */
-  inviter?: string
+  inviter?: string;
   /** User name. */
-  username?: string
+  username?: string;
   /** Identifier of Slack bot. JSON: `bot_id`. */
-  botId?: string
+  botId?: string;
   /** Number of the reply. JSON: `reply_count`. */
-  replyCount?: number
+  replyCount?: number;
   /** Number of the reply user. JSON: `reply_users_count`. */
-  replyUsersCount?: number
+  replyUsersCount?: number;
   /** Last reply date and time (UNIX Timestamp). JSON: `latest_reply`. */
-  latestReply?: string
+  latestReply?: string;
   /** Reply users. JSON: `reply_users`. */
-  replyUsers?: string[]
+  replyUsers?: string[];
   /** The message posting date and time (UNIX Timestamp) of the thread with which the message is associated. e.g. `1569458609.000200`. JSON: `thread_ts`. */
-  threadTimeStamp?: string
+  threadTimeStamp?: string;
   /** Identifier of the parent user. JSON: `parent_user_id`. */
-  parentUserId?: string
+  parentUserId?: string;
   /** `true` if subscribed. */
-  subscribed?: true
+  subscribed?: true;
   /** The date and time (UNIX Timestamp) when the message was last read. e.g. `1569458609.000200`. JSON: `last_read`. */
-  lastRead?: string
-}
+  lastRead?: string;
+};
 
 /**
  * Remove backslash escaping from string. e.g. `https:\/\/secure.gravatar.com\/avatar\/`
@@ -123,8 +123,8 @@ export type Message = {
  * @returns Unescaped string.
  */
 const unescapeStr = (str: string) => {
-  return str.replace('\\', '')
-}
+  return str.replace("\\", "");
+};
 
 /**
  * Parse a reactions by message.
@@ -132,21 +132,21 @@ const unescapeStr = (str: string) => {
  * @returns Reactions.
  */
 const parseReactions = (obj: any): Reaction[] => {
-  const reactions: Reaction[] = []
+  const reactions: Reaction[] = [];
   if (!Array.isArray(obj)) {
-    return reactions
+    return reactions;
   }
 
   for (const value of obj) {
     reactions.push({
-      name: value.name || '',
+      name: value.name || "",
       users: value.users || [],
-      count: value.count || 0
-    })
+      count: value.count || 0,
+    });
   }
 
-  return reactions
-}
+  return reactions;
+};
 
 /**
  * Parse a replies by message.
@@ -154,20 +154,20 @@ const parseReactions = (obj: any): Reaction[] => {
  * @returns Replies.
  */
 const parseReplies = (obj: any): Reply[] => {
-  const replies: Reply[] = []
+  const replies: Reply[] = [];
   if (!Array.isArray(obj)) {
-    return replies
+    return replies;
   }
 
   for (const value of obj) {
     replies.push({
-      user: value.user || '',
-      timeStamp: value.ts || ''
-    })
+      user: value.user || "",
+      timeStamp: value.ts || "",
+    });
   }
 
-  return replies
-}
+  return replies;
+};
 
 /**
  * Parse an attached files by message.
@@ -175,19 +175,19 @@ const parseReplies = (obj: any): Reply[] => {
  * @returns Files.
  */
 const parseFiles = (obj: any): File[] => {
-  const files: File[] = []
+  const files: File[] = [];
   if (!Array.isArray(obj)) {
-    return files
+    return files;
   }
 
   for (const value of obj) {
     files.push({
-      permalink: value.permalink || ''
-    })
+      permalink: value.permalink || "",
+    });
   }
 
-  return files
-}
+  return files;
+};
 
 /**
  * Parse an attached messages by message.
@@ -195,21 +195,21 @@ const parseFiles = (obj: any): File[] => {
  * @returns Attachements.
  */
 const parseAttachements = (obj: any): Attachement[] => {
-  const attachements: Attachement[] = []
+  const attachements: Attachement[] = [];
   if (!Array.isArray(obj)) {
-    return attachements
+    return attachements;
   }
 
   for (const value of obj) {
     attachements.push({
-      fallback: value.fallback || '',
-      pretext: value.pretext || '',
-      text: value.text || ''
-    })
+      fallback: value.fallback || "",
+      pretext: value.pretext || "",
+      text: value.text || "",
+    });
   }
 
-  return attachements
-}
+  return attachements;
+};
 
 /**
  * Parse an user profile by message.
@@ -218,17 +218,17 @@ const parseAttachements = (obj: any): Attachement[] => {
  */
 const parseUserProfile = (obj: any): UserProfile => {
   return {
-    avatarHash: obj.avatar_hash || '',
-    image72: obj.image_72 ? unescapeStr(obj.image_72) : '',
-    firstName: obj.first_name || '',
-    realName: obj.real_name || '',
-    displayName: obj.display_name || '',
-    team: obj.team || '',
-    name: obj.name || '',
+    avatarHash: obj.avatar_hash || "",
+    image72: obj.image_72 ? unescapeStr(obj.image_72) : "",
+    firstName: obj.first_name || "",
+    realName: obj.real_name || "",
+    displayName: obj.display_name || "",
+    team: obj.team || "",
+    name: obj.name || "",
     isRestricted: obj.is_restricted || false,
-    isUltraRestricted: obj.is_ultra_restricted || false
-  }
-}
+    isUltraRestricted: obj.is_ultra_restricted || false,
+  };
+};
 
 /**
  * Parse channel information.
@@ -237,11 +237,11 @@ const parseUserProfile = (obj: any): UserProfile => {
  */
 const parseMessage = (obj: any): Message => {
   return {
-    user: obj.user || '',
-    type: obj.type || '',
-    subtype: obj.subtype || '',
-    timeStamp: obj.ts || '',
-    text: obj.text || '',
+    user: obj.user || "",
+    type: obj.type || "",
+    subtype: obj.subtype || "",
+    timeStamp: obj.ts || "",
+    text: obj.text || "",
     reactions: parseReactions(obj.reactions),
     replies: parseReplies(obj.replies),
     files: parseFiles(obj.files),
@@ -264,8 +264,8 @@ const parseMessage = (obj: any): Message => {
     threadTimeStamp: obj.thread_ts,
     parentUserId: obj.parent_user_id,
     subscribed: obj.subscribed,
-    lastRead: obj.last_read
-  }
-}
+    lastRead: obj.last_read,
+  };
+};
 
-export default parseMessage
+export default parseMessage;

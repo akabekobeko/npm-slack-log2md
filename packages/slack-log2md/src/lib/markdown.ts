@@ -1,14 +1,14 @@
-import type { Channel } from './channel'
-import emoji from './emoji'
-import type { Attachement, File, Message } from './message'
-import getMetadata, { getNameFromUser, unescapeStr } from './metadata'
-import type { User } from './user'
+import type { Channel } from "./channel";
+import emoji from "./emoji";
+import type { Attachement, File, Message } from "./message";
+import getMetadata, { getNameFromUser, unescapeStr } from "./metadata";
+import type { User } from "./user";
 
 /** Options of Markdown. */
 export type MarkdownOptions = {
   /** Add unique identifier for a message. Set the time in the Time field to `<span id ="XXXX">21:34</span>`. */
-  addUniqueMessageId: boolean
-}
+  addUniqueMessageId: boolean;
+};
 
 /**
  * Replace `<@USERID>` in text to `@ user`.
@@ -18,17 +18,17 @@ export type MarkdownOptions = {
  */
 const replaceUserId = (text: string, users: Map<string, User>): string => {
   return text.replace(/<@(.*?)>/g, (_, $1) => {
-    const user = users.get($1)
+    const user = users.get($1);
     if (user) {
-      const name = getNameFromUser(user)
+      const name = getNameFromUser(user);
       if (name) {
-        return `\`@${name}\``
+        return `\`@${name}\``;
       }
     }
 
-    return `\`@${$1}\``
-  })
-}
+    return `\`@${$1}\``;
+  });
+};
 
 /**
  * Replace `<#CHANNELID|Name>` in text to `#channel`.
@@ -38,17 +38,17 @@ const replaceUserId = (text: string, users: Map<string, User>): string => {
  */
 const replaceChannelId = (
   text: string,
-  channels: Map<string, Channel>
+  channels: Map<string, Channel>,
 ): string => {
   return text.replace(/<#(.*?)\|(.*?)>/g, (_, $1, $2) => {
-    const channel = channels.get($1)
+    const channel = channels.get($1);
     if (channel) {
-      return `\`#${channel.name}\``
+      return `\`#${channel.name}\``;
     }
 
-    return `\`#${$2}\``
-  })
-}
+    return `\`#${$2}\``;
+  });
+};
 
 /**
  * Replace Emoji to Unicode char. e.g. `:flag-gb:` -> `🇬🇧`.
@@ -58,10 +58,10 @@ const replaceChannelId = (
 const replaceEmoji = (text: string): string => {
   return text.replace(/:["']?([a-zA-Z0-9_-]+)["']?:/g, (match) => {
     // On Slack `-` but the short name is` _`, e.g. `:flag-gb:` -> `:flag_gb:`
-    const str = match.replace('-', '_')
-    return emoji.shortnameToUnicode(str)
-  })
-}
+    const str = match.replace("-", "_");
+    return emoji.shortnameToUnicode(str);
+  });
+};
 
 /**
  * Replace `&gt; Text` to `<blockquote>Text</blockquote>`.
@@ -71,10 +71,10 @@ const replaceEmoji = (text: string): string => {
  */
 const replaceBlockquote = (text: string): string => {
   return text.replace(/(^&gt; ?[^\n]+\n*)+/gm, (match) => {
-    const str = match.replace(/\n$/gm, '').replace(/^&gt; ?/gm, '')
-    return `<blockquote>${str}</blockquote>`
-  })
-}
+    const str = match.replace(/\n$/gm, "").replace(/^&gt; ?/gm, "");
+    return `<blockquote>${str}</blockquote>`;
+  });
+};
 
 /**
  * Replace GFM code block to `<pre>Code</pre>`.
@@ -83,10 +83,10 @@ const replaceBlockquote = (text: string): string => {
  */
 const replacePre = (text: string): string => {
   return text.replace(/```[a-z]*\n[\s\S]*?\n```/gm, (match) => {
-    const code = match.replace(/```\n|\n```|```/gm, '')
-    return `<pre>${code}</pre>`
-  })
-}
+    const code = match.replace(/```\n|\n```|```/gm, "");
+    return `<pre>${code}</pre>`;
+  });
+};
 
 /**
  * Replace `\n` to `<br>`.
@@ -94,8 +94,8 @@ const replacePre = (text: string): string => {
  * @returns Replaced text.
  */
 const replaceLineBreak = (text: string): string => {
-  return text.replace(/\n/g, '<br>')
-}
+  return text.replace(/\n/g, "<br>");
+};
 
 /**
  * Replace any data for the message body text.
@@ -107,17 +107,17 @@ const replaceLineBreak = (text: string): string => {
 const replaceBody = (
   text: string,
   channels: Map<string, Channel>,
-  users: Map<string, User>
+  users: Map<string, User>,
 ): string => {
-  text = replaceUserId(text, users)
-  text = replaceChannelId(text, channels)
-  text = replaceEmoji(text)
-  text = replaceBlockquote(text)
-  text = replacePre(text)
-  text = replaceLineBreak(text)
+  text = replaceUserId(text, users);
+  text = replaceChannelId(text, channels);
+  text = replaceEmoji(text);
+  text = replaceBlockquote(text);
+  text = replacePre(text);
+  text = replaceLineBreak(text);
 
-  return text
-}
+  return text;
+};
 
 /**
  * Create the markdown of file links.
@@ -126,37 +126,37 @@ const replaceBody = (
  */
 const createFileLinks = (files: File[]): string => {
   if (files.length === 0) {
-    return ''
+    return "";
   }
 
-  let links = `${unescapeStr(files[0].permalink)}`
+  let links = `${unescapeStr(files[0].permalink)}`;
   for (let i = 1; i < files.length; ++i) {
-    links += `<br>${unescapeStr(files[i].permalink)}`
+    links += `<br>${unescapeStr(files[i].permalink)}`;
   }
 
-  return links
-}
+  return links;
+};
 
 const createAttachementValue = (
   attachement: Attachement,
   channels: Map<string, Channel>,
-  users: Map<string, User>
+  users: Map<string, User>,
 ): string => {
-  let text = attachement.pretext
+  let text = attachement.pretext;
   if (attachement.text) {
     // `text` is markdown
     text += `<blockquote>${replaceBody(
       attachement.text,
       channels,
-      users
-    )}</blockquote>`
+      users,
+    )}</blockquote>`;
   } else if (attachement.fallback) {
     // `fallback` is plain text, but escaped the backslash
-    text += `<blockquote>${unescapeStr(attachement.fallback)}</blockquote>`
+    text += `<blockquote>${unescapeStr(attachement.fallback)}</blockquote>`;
   }
 
-  return text
-}
+  return text;
+};
 
 /**
  * Create an attachement text.
@@ -168,19 +168,19 @@ const createAttachementValue = (
 const createAttachement = (
   attachements: Attachement[],
   channels: Map<string, Channel>,
-  users: Map<string, User>
+  users: Map<string, User>,
 ): string => {
   if (attachements.length === 0) {
-    return ''
+    return "";
   }
 
-  let text = createAttachementValue(attachements[0], channels, users)
+  let text = createAttachementValue(attachements[0], channels, users);
   for (let i = 1; i < attachements.length; ++i) {
-    text += `<br>${createAttachementValue(attachements[i], channels, users)}`
+    text += `<br>${createAttachementValue(attachements[i], channels, users)}`;
   }
 
-  return text
-}
+  return text;
+};
 
 /**
  * Create the markdown.of the message table body.
@@ -192,31 +192,31 @@ const createAttachement = (
 const createBody = (
   message: Message,
   channels: Map<string, Channel>,
-  users: Map<string, User>
+  users: Map<string, User>,
 ): string => {
   // Target the copy so as not to destroy the arguments
-  let body = replaceBody(message.text, channels, users)
+  let body = replaceBody(message.text, channels, users);
 
-  const links = createFileLinks(message.files)
-  if (links !== '') {
-    if (body === '') {
-      body = links
+  const links = createFileLinks(message.files);
+  if (links !== "") {
+    if (body === "") {
+      body = links;
     } else {
-      body += `<br>${links}`
+      body += `<br>${links}`;
     }
   }
 
-  const attachement = createAttachement(message.attachments, channels, users)
-  if (attachement !== '') {
-    if (body === '') {
-      body = attachement
+  const attachement = createAttachement(message.attachments, channels, users);
+  if (attachement !== "") {
+    if (body === "") {
+      body = attachement;
     } else {
-      body += `<br>${attachement}`
+      body += `<br>${attachement}`;
     }
   }
 
-  return body
-}
+  return body;
+};
 
 /**
  * Convert the messages to markdown text.
@@ -232,21 +232,21 @@ const messagesToMarkdown = (
   messages: Message[],
   channels: Map<string, Channel>,
   users: Map<string, User>,
-  options: MarkdownOptions
+  options: MarkdownOptions,
 ): string => {
-  let md = '|Time (UTC)|Icon|Name|Message|\n|---|---|---|---|\n'
+  let md = "|Time (UTC)|Icon|Name|Message|\n|---|---|---|---|\n";
   for (const message of messages) {
-    const { id, time, imageURL, username } = getMetadata(message, users)
-    const image = imageURL === '' ? '' : `![](${imageURL})`
-    const body = createBody(message, channels, users)
+    const { id, time, imageURL, username } = getMetadata(message, users);
+    const image = imageURL === "" ? "" : `![](${imageURL})`;
+    const body = createBody(message, channels, users);
     if (options.addUniqueMessageId) {
-      md += `|<span id="${id}">${time}</span>|${image}|${username}|${body}|\n`
+      md += `|<span id="${id}">${time}</span>|${image}|${username}|${body}|\n`;
     } else {
-      md += `|${time}|${image}|${username}|${body}|\n`
+      md += `|${time}|${image}|${username}|${body}|\n`;
     }
   }
 
-  return md
-}
+  return md;
+};
 
-export default messagesToMarkdown
+export default messagesToMarkdown;

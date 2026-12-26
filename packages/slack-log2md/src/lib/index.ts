@@ -1,31 +1,31 @@
-import fs from 'node:fs'
-import util from 'node:util'
-import log2md, { type IgnoreMessage, type Log2MdOptions } from './log2md'
+import fs from "node:fs";
+import util from "node:util";
+import log2md, { type IgnoreMessage, type Log2MdOptions } from "./log2md";
 
 /** Options of slack-log2md. */
 export type Options = {
   /** `true` to display the processing status of the tool to `stdout`. */
-  report?: boolean
+  report?: boolean;
 
   /**
    * `true` if messages in the channel are grouped by the same day in UTC.
    * If `false`, the group is the output log file unit.
    */
-  groupingSameDayByUTC?: boolean
+  groupingSameDayByUTC?: boolean;
 
   /**
    * Support output for GitHub Wiki.
    * Single directory, all file names are unique, avoid conflicts with existing page names.
    * e.g. `general/2019-11-16.md` -> `slack-general-2019-11-16.md`
    */
-  githubWiki?: boolean
+  githubWiki?: boolean;
 
   /** Add unique identifier for a message. Set the time in the Time field to `<span id ="XXXX">21:34</span>`. */
-  addUniqueMessageId?: boolean
+  addUniqueMessageId?: boolean;
 
   /** Specifies the type of message to ignore. */
-  ignore?: IgnoreMessage
-}
+  ignore?: IgnoreMessage;
+};
 
 /**
  * Check options.
@@ -35,16 +35,16 @@ export type Options = {
 const checkOptions = (options: Options): Log2MdOptions => {
   const ignore = options.ignore
     ? { channelLogin: !!options.ignore.channelLogin }
-    : { channelLogin: false }
+    : { channelLogin: false };
 
   return {
     report: !!options.report,
     groupingSameDayByUTC: !!options.groupingSameDayByUTC,
     githubWiki: !!options.githubWiki,
     addUniqueMessageId: !!options.addUniqueMessageId,
-    ignore
-  }
-}
+    ignore,
+  };
+};
 
 /**
  * Converts Slack log JSON in the specified workspace directory to Markdown.
@@ -55,25 +55,25 @@ const checkOptions = (options: Options): Log2MdOptions => {
 const slackLog2Md = async (
   src: string,
   dest: string,
-  options: Options = {}
+  options: Options = {},
 ): Promise<void> => {
   if (!fs.existsSync(src)) {
-    throw new Error(`Log directory does not exist. "${src}"`)
+    throw new Error(`Log directory does not exist. "${src}"`);
   }
 
   // If the output destination does not exist and cannot be created, set it to `src`
   if (!fs.existsSync(dest)) {
-    const mkdirAsync = util.promisify(fs.mkdir)
+    const mkdirAsync = util.promisify(fs.mkdir);
     try {
-      await mkdirAsync(dest)
+      await mkdirAsync(dest);
     } catch {
-      dest = src
+      dest = src;
     }
   }
 
-  const opts = checkOptions(options)
-  return log2md(src, dest, opts)
-}
+  const opts = checkOptions(options);
+  return log2md(src, dest, opts);
+};
 
-export default slackLog2Md
-module.exports = slackLog2Md
+export default slackLog2Md;
+module.exports = slackLog2Md;

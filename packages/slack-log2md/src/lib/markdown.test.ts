@@ -1,17 +1,17 @@
-import { describe, expect, test } from 'vitest'
-import { readChannels, readMessages, readUsers } from './log2md'
-import messagesToMarkdown from './markdown'
+import { describe, expect, test } from "vitest";
+import { readChannels, readMessages, readUsers } from "./log2md";
+import messagesToMarkdown from "./markdown";
 
-describe('messagesToMarkdown', () => {
-  test('Create markdown', async () => {
-    const channels = await readChannels('../examples/data')
-    const users = await readUsers('../examples/data')
+describe("messagesToMarkdown", () => {
+  test("Create markdown", async () => {
+    const channels = await readChannels("../examples/data");
+    const users = await readUsers("../examples/data");
     const messages = await readMessages(
-      '../examples/data/general/messages.json'
-    )
+      "../examples/data/general/messages.json",
+    );
     const actual = messagesToMarkdown(messages, channels, users, {
-      addUniqueMessageId: false
-    })
+      addUniqueMessageId: false,
+    });
     const expected = `|Time (UTC)|Icon|Name|Message|
 |---|---|---|---|
 |13:43|![](https://example.com/test/72.png)|test|\`@test\` has joined the channel|
@@ -21,19 +21,19 @@ describe('messagesToMarkdown', () => {
 |18:09|![](https://example.com/test/72.png)|test|Code: <br><pre>const value = 'code';<br>console.log(value);</pre><br>Please read the above.|
 |18:09|![](https://example.com/test/72.png)|test|Files.<br>https://example.com/files/sample.jpg<br>https://example.com/files/sample.md|
 |18:09|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote><!here> Text</blockquote>|
-`
-    expect(actual).toBe(expected)
-  })
+`;
+    expect(actual).toBe(expected);
+  });
 
-  test('With an unique identifier of message', async () => {
-    const channels = await readChannels('../examples/data')
-    const users = await readUsers('../examples/data')
+  test("With an unique identifier of message", async () => {
+    const channels = await readChannels("../examples/data");
+    const users = await readUsers("../examples/data");
     const messages = await readMessages(
-      '../examples/data/general/messages.json'
-    )
+      "../examples/data/general/messages.json",
+    );
     const actual = messagesToMarkdown(messages, channels, users, {
-      addUniqueMessageId: true
-    })
+      addUniqueMessageId: true,
+    });
     const expected = `|Time (UTC)|Icon|Name|Message|
 |---|---|---|---|
 |<span id="1569073381.002100">13:43</span>|![](https://example.com/test/72.png)|test|\`@test\` has joined the channel|
@@ -43,7 +43,7 @@ describe('messagesToMarkdown', () => {
 |<span id="1570212554.014000">18:09</span>|![](https://example.com/test/72.png)|test|Code: <br><pre>const value = 'code';<br>console.log(value);</pre><br>Please read the above.|
 |<span id="1570212554.017000">18:09</span>|![](https://example.com/test/72.png)|test|Files.<br>https://example.com/files/sample.jpg<br>https://example.com/files/sample.md|
 |<span id="1570212554.014000">18:09</span>|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote><!here> Text</blockquote>|
-`
-    expect(actual).toBe(expected)
-  })
-})
+`;
+    expect(actual).toBe(expected);
+  });
+});

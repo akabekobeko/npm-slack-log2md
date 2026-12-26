@@ -11,9 +11,7 @@
   },
   "formatter": {
     "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 80
+    "indentStyle": "space"
   },
   "linter": {
     "enabled": true,
@@ -36,14 +34,6 @@
       }
     }
   ],
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "semicolons": "asNeeded",
-      "arrowParentheses": "always",
-      "trailingCommas": "none"
-    }
-  },
   "assist": {
     "enabled": true,
     "actions": {
