@@ -3,7 +3,7 @@
 [![Support Node of LTS](https://img.shields.io/badge/node-LTS-brightgreen.svg)](https://nodejs.org/)
 [![npm version](https://badge.fury.io/js/slack-log2md.svg)](https://badge.fury.io/js/slack-log2md)
 ![test](https://github.com/akabekobeko/npm-slack-log2md/workflows/test/badge.svg)
-[![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square)](https://github.com/prettier/prettier)
+[![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
 
 Slack log file (JSON) to Markdown file.
 
@@ -97,7 +97,7 @@ Options:
 Sample code:
 
 ```js
-const slackLog2Md = require('slack-log2md');
+const slackLog2Md = require("slack-log2md");
 
 const options = {
   report: true,
@@ -105,12 +105,12 @@ const options = {
   githubWiki: true,
   addUniqueMessageId: false,
   ignore: {
-    channelLogin: true
-  }
+    channelLogin: true,
+  },
 };
 
-slackLog2Md('./logs', './dest', options).catch((err) => {
-  console.error(err)
+slackLog2Md("./logs", "./dest", options).catch((err) => {
+  console.error(err);
 });
 ```
 
@@ -135,6 +135,8 @@ Run the following scripts in the root directory.
 |Script|Description|
 |---|---|
 |`pnpm test`|Run unit tests.|
+|`pnpm run lint`|Check lint and format with [Biome](https://biomejs.dev/).|
+|`pnpm run format`|Fix lint and format with Biome.|
 |`pnpm run tsc`|Type check all packages without emitting files.|
 |`pnpm run build`|Build `slack-log2md` to `packages/slack-log2md/dist`.|
 |`pnpm run watch`|Build `slack-log2md` in watch mode.|

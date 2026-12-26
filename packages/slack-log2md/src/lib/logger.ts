@@ -1,14 +1,14 @@
 /** Display the log message for the stdout. */
 export default class Logger {
   /** `true` to display the report. */
-  private _available: boolean
+  private _available: boolean;
 
   /**
    * Initialize instance.
    * @param available `true` to display the report.
    */
   constructor(available: boolean) {
-    this._available = available
+    this._available = available;
   }
 
   /**
@@ -17,7 +17,7 @@ export default class Logger {
    */
   log(...args: any[]) {
     if (this._available) {
-      console.log(...args)
+      console.log(...args);
     }
   }
 
@@ -27,7 +27,7 @@ export default class Logger {
    */
   error(...args: any[]) {
     if (this._available) {
-      console.error(...args)
+      console.error(...args);
     }
   }
 }

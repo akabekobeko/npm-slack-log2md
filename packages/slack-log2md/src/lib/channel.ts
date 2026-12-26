@@ -1,50 +1,50 @@
 /** Header message (Purpose, Topic) of the channel. */
 export type HeaderMessage = {
   /** Text of the header message. */
-  value: string
+  value: string;
   /** Create of the header message. */
-  creator: string
+  creator: string;
   /** The date and time when the header message was last set. JSON: `last_set`. */
-  lastSet: string
-}
+  lastSet: string;
+};
 
 /** Pinned data. */
 export type Pin = {
   /** Identifier of the pin. */
-  id: string
+  id: string;
   /** Type of pin. e.g. `C` */
-  type: string
+  type: string;
   /** Date and time the pinned (UNIX Timestamp). */
-  created: number
+  created: number;
   /** Identifier of the user. */
-  user: string
+  user: string;
   /** Identifier of the owner user. */
-  owner: string
-}
+  owner: string;
+};
 
 /** Channel information. */
 export type Channel = {
   /** Identifier of the channel. */
-  id: string
+  id: string;
   /** Name of the channel. */
-  name: string
+  name: string;
   /** Date and time the channel was created (UNIX Timestamp). */
-  created: string
+  created: string;
   /** Creator of the channel. */
-  creator: string
+  creator: string;
   /** `true` if the channel was archived. JSON: `is_archived`. */
-  isArchived: boolean
+  isArchived: boolean;
   /** `true` if the channel is general. JSON: `is_general`. */
-  isGeneral: boolean
+  isGeneral: boolean;
   /** Identifier collection of a channel member. */
-  members: string[]
+  members: string[];
   /** The purpose of the channel. */
-  purpose: HeaderMessage
+  purpose: HeaderMessage;
   /** Header message of the channel. */
-  topic: HeaderMessage
+  topic: HeaderMessage;
   /** Collection of pinned messages and files */
-  pins?: Pin[]
-}
+  pins?: Pin[];
+};
 
 /**
  * Parse header message by channel.
@@ -55,9 +55,9 @@ const parseHeaderMessage = (obj: any): HeaderMessage => {
   return {
     value: obj.value as string,
     creator: obj.creator as string,
-    lastSet: obj.last_set as string
-  }
-}
+    lastSet: obj.last_set as string,
+  };
+};
 
 /**
  * Parse pinned data by channel.
@@ -65,23 +65,23 @@ const parseHeaderMessage = (obj: any): HeaderMessage => {
  * @returns Collection of the pinned data.
  */
 const parsePins = (obj: any): Pin[] => {
-  const pins: Pin[] = []
+  const pins: Pin[] = [];
   if (!Array.isArray(obj)) {
-    return pins
+    return pins;
   }
 
   for (const value of obj) {
     pins.push({
-      id: value.id || '',
-      type: value.type || '',
+      id: value.id || "",
+      type: value.type || "",
       created: value.created || 0,
-      user: value.user || '',
-      owner: value.owner || ''
-    })
+      user: value.user || "",
+      owner: value.owner || "",
+    });
   }
 
-  return pins
-}
+  return pins;
+};
 
 /**
  * Parse channel information.
@@ -90,17 +90,17 @@ const parsePins = (obj: any): Pin[] => {
  */
 const parseChannel = (obj: any): Channel => {
   return {
-    id: obj.id || '',
-    name: obj.name || '',
-    created: obj.created || '',
-    creator: obj.creator || '',
+    id: obj.id || "",
+    name: obj.name || "",
+    created: obj.created || "",
+    creator: obj.creator || "",
     isArchived: obj.is_archived || false,
     isGeneral: obj.is_general || false,
     members: obj.members || [],
     purpose: parseHeaderMessage(obj.purpose),
     topic: parseHeaderMessage(obj.topic),
-    pins: obj.pins ? parsePins(obj.pins) : []
-  }
-}
+    pins: obj.pins ? parsePins(obj.pins) : [],
+  };
+};
 
-export default parseChannel
+export default parseChannel;
