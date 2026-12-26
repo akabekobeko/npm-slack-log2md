@@ -3,7 +3,7 @@
 ## Installation
 
 ```shell
-$ npm install
+$ pnpm install
 ```
 
 ## Usage
@@ -11,8 +11,8 @@ $ npm install
 `js` is JavaScript. `ts` is TypeScript on `ts-node`.
 
 ```shell
-$ npm run js
-$ npm run ts
+$ pnpm run js
+$ pnpm run ts
 ```
 
 ## License
