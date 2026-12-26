@@ -114,6 +114,22 @@ slackLog2Md('./logs', './dest', options).catch((err) => {
 });
 ```
 
+# Development
+
+[mise](https://mise.jdx.dev/) manages the versions of Node.js and pnpm. See [mise.toml](mise.toml).
+
+```shell
+$ mise install
+$ pnpm install
+```
+
+|Script|Description|
+|---|---|
+|`pnpm test`|Run unit tests.|
+|`pnpm run tsc`|Type check without emitting files.|
+|`pnpm run build`|Build to `dist`.|
+|`pnpm run watch`|Build in watch mode.|
+
 # ChangeLog
 
 - [CHANGELOG](CHANGELOG.md)
