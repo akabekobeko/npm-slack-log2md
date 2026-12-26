@@ -4,8 +4,8 @@ import getMetadata from './metadata'
 
 describe('getMetadata', () => {
   test('Metadata', async () => {
-    const users = await readUsers('./examples/data')
-    const messages = await readMessages('./examples/data/general/messages.json')
+    const users = await readUsers('../examples/data')
+    const messages = await readMessages('../examples/data/general/messages.json')
 
     let data = getMetadata(messages[0], users)
     expect(data.time).toBe('13:43')

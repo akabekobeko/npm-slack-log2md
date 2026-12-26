@@ -1,0 +1,48 @@
+{
+  "name": "slack-log2md",
+  "description": "Slack log file (JSON) to Markdown.",
+  "version": "1.5.0",
+  "author": "akabeko (http://akabeko.me/)",
+  "license": "MIT",
+  "homepage": "https://github.com/akabekobeko/npm-slack-log2md#readme",
+  "engines": {
+    "node": ">= 24"
+  },
+  "main": "dist/lib/index.js",
+  "bin": "dist/bin/index.js",
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "Slack",
+    "Log",
+    "Markdown"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akabekobeko/npm-slack-log2md.git",
+    "directory": "packages/slack-log2md"
+  },
+  "bugs": {
+    "url": "https://github.com/akabekobeko/npm-slack-log2md/issues"
+  },
+  "scripts": {
+    "test": "vitest",
+    "start": "pnpm run watch",
+    "tsc": "tsc --noEmit",
+    "build": "tsc",
+    "watch": "tsc -w",
+    "prepare": "pnpm run build",
+    "prepack": "node -e \"for (const f of ['README.md', 'LICENSE']) fs.copyFileSync('../../' + f, f)\"",
+    "postpack": "node -e \"for (const f of ['README.md', 'LICENSE']) fs.rmSync(f, { force: true })\""
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "emoji-toolkit": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "vitest": "^2.1.8",
+    "typescript": "^5.7.2"
+  }
+}

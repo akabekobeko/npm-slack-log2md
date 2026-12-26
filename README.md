@@ -116,6 +116,13 @@ slackLog2Md('./logs', './dest', options).catch((err) => {
 
 # Development
 
+This repository is a monorepo using pnpm workspace.
+
+|Directory|Description|
+|---|---|
+|[packages/slack-log2md](packages/slack-log2md)|The `slack-log2md` npm package.|
+|[packages/examples](packages/examples)|Examples that refer to the local `slack-log2md`.|
+
 [mise](https://mise.jdx.dev/) manages the versions of Node.js and pnpm. See [mise.toml](mise.toml).
 
 ```shell
@@ -123,12 +130,17 @@ $ mise install
 $ pnpm install
 ```
 
+Run the following scripts in the root directory.
+
 |Script|Description|
 |---|---|
 |`pnpm test`|Run unit tests.|
-|`pnpm run tsc`|Type check without emitting files.|
-|`pnpm run build`|Build to `dist`.|
-|`pnpm run watch`|Build in watch mode.|
+|`pnpm run tsc`|Type check all packages without emitting files.|
+|`pnpm run build`|Build `slack-log2md` to `packages/slack-log2md/dist`.|
+|`pnpm run watch`|Build `slack-log2md` in watch mode.|
+|`pnpm run examples`|Run the examples of JavaScript and TypeScript.|
+
+`README.md` and `LICENSE` in the root directory are copied to `packages/slack-log2md` when packing, so publish the package with `pnpm publish` in `packages/slack-log2md`.
 
 # ChangeLog
 

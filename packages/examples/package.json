@@ -1,0 +1,23 @@
+{
+  "name": "examples-slack-log2md",
+  "description": "Examples for the slack-log2md.",
+  "private": true,
+  "version": "1.0.0",
+  "author": "akabeko (http://akabeko.me/)",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.cjs",
+  "scripts": {
+    "build:lib": "pnpm --filter slack-log2md run build",
+    "js": "pnpm run build:lib && node index.cjs",
+    "ts": "pnpm run build:lib && node index.ts",
+    "tsc": "tsc --noEmit"
+  },
+  "dependencies": {
+    "slack-log2md": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.7.2"
+  }
+}
