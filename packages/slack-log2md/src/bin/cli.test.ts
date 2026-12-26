@@ -20,7 +20,6 @@ describe("CLI", () => {
     });
   });
 
-  // input is required, so it is an error if not specified
   describe("output", () => {
     test("--output", () => {
       const argv = ["", "", "--output", "./"];
@@ -39,7 +38,6 @@ describe("CLI", () => {
     });
   });
 
-  // input is required, so it is an error if not specified
   describe("report", () => {
     test("--report", () => {
       const argv = ["", "", "--report"];
@@ -55,6 +53,71 @@ describe("CLI", () => {
       expect(options.input).toBeUndefined();
       expect(options.output).toBeUndefined();
       expect(options.report).toBeTruthy();
+    });
+  });
+
+  describe("flags", () => {
+    test("Default", () => {
+      const options = parseArgv(["", "", "-i", "./"]);
+      expect(options.groupingSameDayByUTC).toBe(false);
+      expect(options.githubWiki).toBe(false);
+      expect(options.addUniqueMessageId).toBe(false);
+      expect(options.ignore.channelLogin).toBe(false);
+      expect(options.version).toBe(false);
+      expect(options.help).toBe(false);
+    });
+
+    test("All", () => {
+      const options = parseArgv([
+        "",
+        "",
+        "--grouping-same-day-by-utc",
+        "--github-wiki",
+        "--add-unique-message-id",
+        "--ignore-channel-login",
+      ]);
+      expect(options.groupingSameDayByUTC).toBe(true);
+      expect(options.githubWiki).toBe(true);
+      expect(options.addUniqueMessageId).toBe(true);
+      expect(options.ignore.channelLogin).toBe(true);
+    });
+  });
+
+  describe("version", () => {
+    test("--version", () => {
+      expect(parseArgv(["", "", "--version"]).version).toBe(true);
+    });
+
+    test("-v", () => {
+      expect(parseArgv(["", "", "-v"]).version).toBe(true);
+    });
+  });
+
+  describe("help", () => {
+    test("--help", () => {
+      expect(parseArgv(["", "", "--help"]).help).toBe(true);
+    });
+
+    test("-h", () => {
+      expect(parseArgv(["", "", "-h"]).help).toBe(true);
+    });
+
+    test("No arguments", () => {
+      expect(parseArgv(["", ""]).help).toBe(true);
+    });
+  });
+
+  describe("error", () => {
+    test("Unknown option", () => {
+      expect(() => parseArgv(["", "", "--unknown"])).toThrow();
+    });
+
+    test("Missing value", () => {
+      expect(() => parseArgv(["", "", "--input"])).toThrow();
+    });
+
+    test("Positional argument", () => {
+      expect(() => parseArgv(["", "", "./logs"])).toThrow();
     });
   });
 });

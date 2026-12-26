@@ -48,7 +48,7 @@ The generated Markdown file has the following format.
 ### CLI
 
 ```shell
-Usage:  slack-log2md [options]
+Usage: slack-log2md [options]
 
 Slack log file (JSON) to Markdown file.
 
@@ -60,8 +60,8 @@ Options:
   --github-wiki               Support output for GitHub Wiki. e.g. `general/2019-11-16.md` -> `slack-general-2019-11-16.md`
   --add-unique-message-id     Add unique identifier for a message. Set the time in the Time field to `<span id ="XXXX">21:34</span>`.
   --ignore-channel-login      Ignore channel login messages.
-  -v, --version               output the version number
-  -h, --help                  output usage information
+  -v, --version               Output the version number.
+  -h, --help                  Output usage information.
 
 Examples:
   $ slack-log2md -i ./logs -o ./dist -r
