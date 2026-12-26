@@ -1,3 +1,5 @@
+import joypixels from "emoji-toolkit";
+
 /**
  * emoji-toolkit (https://github.com/joypixels/emoji-toolkit) API.
  * @see https://github.com/joypixels/emoji-toolkit/blob/master/examples/JAVASCRIPT.md
@@ -29,5 +31,5 @@ export type Emoji = {
   shortnameToUnicode: (str: string) => string;
 };
 
-const emoji = require("emoji-toolkit") as Emoji;
+const emoji = joypixels as Emoji;
 export default emoji;

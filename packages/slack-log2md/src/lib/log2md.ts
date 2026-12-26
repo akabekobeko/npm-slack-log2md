@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import util from "node:util";
-import parseChannel, { type Channel } from "./channel";
-import Logger from "./logger";
-import messagesToMarkdown, { type MarkdownOptions } from "./markdown";
-import parseMessage, { type Message } from "./message";
-import { formatDate, tsToDate } from "./metadata";
-import parseUser, { type User } from "./user";
+import parseChannel, { type Channel } from "./channel.js";
+import Logger from "./logger.js";
+import messagesToMarkdown, { type MarkdownOptions } from "./markdown.js";
+import parseMessage, { type Message } from "./message.js";
+import { formatDate, tsToDate } from "./metadata.js";
+import parseUser, { type User } from "./user.js";
 
 const readFileAsync = util.promisify(fs.readFile);
 const readdirAsync = util.promisify(fs.readdir);

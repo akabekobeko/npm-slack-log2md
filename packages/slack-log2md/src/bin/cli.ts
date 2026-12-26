@@ -1,5 +1,15 @@
+import { readFileSync } from "node:fs";
 import { Command } from "commander";
-import slackLog2Md from "../lib/index";
+import slackLog2Md from "../lib/index.js";
+
+/**
+ * Read the version of this package from `package.json`.
+ * @returns Version.
+ */
+const readVersion = (): string => {
+  const url = new URL("../../package.json", import.meta.url);
+  return JSON.parse(readFileSync(url, "utf8")).version;
+};
 
 /**
  * Parse the arguments of command line interface.
@@ -33,7 +43,7 @@ export const parseArgv = (argv: string[]) => {
       'Add unique identifier for a message. Set the time in the Time field to `<span id ="XXXX">21:34</span>`.',
     )
     .option("--ignore-channel-login", "Ignore channel login messages.")
-    .version(require("../../package.json").version, "-v, --version");
+    .version(readVersion(), "-v, --version");
 
   program.on("--help", () => {
     console.log(`

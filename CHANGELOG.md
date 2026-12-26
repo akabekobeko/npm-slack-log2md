@@ -1,5 +1,14 @@
 # ChangeLog
 
+## Unreleased
+
+### Breaking Changes
+
+- Requires Node.js 24 or later [#42](https://github.com/akabekobeko/npm-slack-log2md/issues/42)
+- Migrate to ES Modules and drop CommonJS [#51](https://github.com/akabekobeko/npm-slack-log2md/issues/51)
+  - Use `import slackLog2Md from "slack-log2md"`
+  - `require("slack-log2md")` no longer returns the function. Use `const { slackLog2Md } = require("slack-log2md")`
+
 ## v1.5.0
 
 ### Changes

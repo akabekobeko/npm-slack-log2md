@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import parseChannel from "./channel";
+import parseChannel from "./channel.js";
 
 describe("parseChannel", () => {
   test("Parse", () => {

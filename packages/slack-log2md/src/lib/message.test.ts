@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import parseMessage from "./message";
+import parseMessage from "./message.js";
 
 describe("parseMessage", () => {
   const values = JSON.parse(

@@ -1,4 +1,4 @@
-const slackLog2Md = require("slack-log2md");
+import slackLog2Md from "slack-log2md";
 
 const options = {
   report: true,

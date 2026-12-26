@@ -1,4 +1,4 @@
-import { unescapeStr } from "./metadata";
+import { unescapeStr } from "./metadata.js";
 
 /** User profile. */
 export type Profile = {

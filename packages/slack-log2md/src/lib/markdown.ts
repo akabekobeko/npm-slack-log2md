@@ -1,8 +1,8 @@
-import type { Channel } from "./channel";
-import emoji from "./emoji";
-import type { Attachement, File, Message } from "./message";
-import getMetadata, { getNameFromUser, unescapeStr } from "./metadata";
-import type { User } from "./user";
+import type { Channel } from "./channel.js";
+import emoji from "./emoji.js";
+import type { Attachement, File, Message } from "./message.js";
+import getMetadata, { getNameFromUser, unescapeStr } from "./metadata.js";
+import type { User } from "./user.js";
 
 /** Options of Markdown. */
 export type MarkdownOptions = {

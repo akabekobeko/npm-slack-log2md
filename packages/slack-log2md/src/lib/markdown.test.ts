@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { readChannels, readMessages, readUsers } from "./log2md";
-import messagesToMarkdown from "./markdown";
+import { readChannels, readMessages, readUsers } from "./log2md.js";
+import messagesToMarkdown from "./markdown.js";
 
 describe("messagesToMarkdown", () => {
   test("Create markdown", async () => {
