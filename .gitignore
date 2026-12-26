@@ -69,3 +69,4 @@ package-lock.json
 !.prettierrc
 !.prettierignore
 !.github/
+mise.local.toml
