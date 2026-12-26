@@ -45,12 +45,11 @@
     "postpack": "node -e \"for (const f of ['README.md', 'LICENSE']) fs.rmSync(f, { force: true })\""
   },
   "dependencies": {
-    "commander": "^12.1.0",
-    "emoji-toolkit": "^9.0.1"
+    "emoji-toolkit": "^11.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "vitest": "^2.1.8",
-    "typescript": "^5.7.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

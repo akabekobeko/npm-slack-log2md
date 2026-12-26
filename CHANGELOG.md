@@ -9,6 +9,14 @@
   - Use `import slackLog2Md from "slack-log2md"`
   - `require("slack-log2md")` no longer returns the function. Use `const { slackLog2Md } = require("slack-log2md")`
 
+### Changes
+
+- Review dependencies [#44](https://github.com/akabekobeko/npm-slack-log2md/issues/44)
+  - Replace `commander` with `util.parseArgs` of Node.js
+  - Update `emoji-toolkit` to v11
+  - The CLI exits with code `1` when the conversion fails
+  - The CLI rejects positional arguments
+
 ## v1.5.0
 
 ### Changes
