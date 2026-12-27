@@ -151,12 +151,12 @@ const parseUser = (obj: any): User => {
     id: obj.id || "",
     teamId: obj.team_id || "",
     name: obj.name || "",
-    deleted: obj.deleted || "",
+    deleted: obj.deleted || false,
     color: obj.color || "",
     realName: obj.real_name || "",
     timeZone: obj.tz ? unescapeStr(obj.tz) : "",
     timeZoneLabel: obj.tz_label || "",
-    timeZoneOffset: obj.tz_offset || "",
+    timeZoneOffset: obj.tz_offset || 0,
     isAdmin: obj.is_admin || false,
     isOwner: obj.is_owner || false,
     isPrimaryOwner: obj.is_primary_owner || false,
@@ -165,7 +165,7 @@ const parseUser = (obj: any): User => {
     isBot: obj.is_bot || false,
     isAppUser: obj.is_app_user || false,
     updated: obj.updated || 0,
-    profile: parseProfile(obj.profile),
+    profile: parseProfile(obj.profile || {}),
   };
 };
 

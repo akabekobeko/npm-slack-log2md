@@ -52,10 +52,11 @@ export type Channel = {
  * @returns Header message.
  */
 const parseHeaderMessage = (obj: any): HeaderMessage => {
+  // Not included in some conversation types. e.g. `dms.json`
   return {
-    value: obj.value as string,
-    creator: obj.creator as string,
-    lastSet: obj.last_set as string,
+    value: obj?.value || "",
+    creator: obj?.creator || "",
+    lastSet: obj?.last_set || "",
   };
 };
 

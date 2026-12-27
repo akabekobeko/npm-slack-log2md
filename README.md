@@ -26,24 +26,38 @@ The generated Markdown file has the following format.
 
 |Time|Icon|Name|Message|
 |---|---|---|---|
-|13:43|![](https://example.com/test/72.png)|test|`@test` has joined the channel|
-|07:02|![](https://example.com/test/72.png)|test|`@test` `#general` Sample message<br>Sample<br><br>Sample|
+|13:43|![](https://example.com/test/72.png)|test|<code>@test</code> has joined the channel|
+|07:02|![](https://example.com/test/72.png)|test|<code>@test</code> <code>#general</code> Sample message<br>Sample<br><br>Sample|
 |07:02|![](https://example.com/bot/72.png)|Sample Bot|🇬🇧: Sample message.|
 |15:22|![](https://example.com/test/72.png)|test|Quote: <br><blockquote>Sample<br>Text</blockquote>Please read the above.|
 |18:09|![](https://example.com/test/72.png)|test|Code: <br><pre>const value = 'code';<br>console.log(value);</pre><br>Please read the above.|
 |18:09|![](https://example.com/test/72.png)|test|Files.<br>https://example.com/files/sample.jpg<br>https://example.com/files/sample.md|
-|18:09|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote><!here> Text</blockquote>|
+|18:09|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote><code>@here</code> Text</blockquote>|
 ```
 
 - The message is output as a `<table>` tag.
 - If a profile image is set for the user, the URL is referenced and displayed.
-- The user will use the display name if there is one, otherwise it will be the account name.
+- The user will use the display name if there is one, otherwise it will be the account name. For the bot, the name and the icon of `bot_profile` are also used.
 - The time is always UTC.
-- `@user` and `#channel` in the body text enclose the target name in `<code>` tags.
-- Emoji code (e.g. `:smile:`, `:flag-gb:`, ...etc)  is converted to the corresponding Unicode character.
-- Convert line breaks `\n` to `<br>` tags.
-- Convert quotes (`> text`, `&gt; text` on log) to `<blockquote>` tags.
-- Convert code block to `<pre>` tags.
+- `|` in the message is escaped so as not to break the table.
+
+The message body is converted from `blocks` (Block Kit) if the message has it, otherwise from `text` (mrkdwn). `blocks` is included in the log of recent Slack.
+
+|Slack|Markdown|
+|---|---|
+|User, channel, `@here` / `@channel` / `@everyone`, user group|Enclose the target name in `<code>` tags. e.g. `<code>@user</code>`, `<code>#channel</code>`, `<code>@here</code>`|
+|Link (`<URL>`, `<URL\|Label>`)|Markdown link.|
+|Emoji (e.g. `:smile:`, `:flag-gb:`, `:+1::skin-tone-2:`)|Unicode character. The custom Emoji is output as it is.|
+|Bold, italic, strikethrough, inline code|`<strong>`, `<em>`, `<del>` and `<code>` tags. `_italic_` of `text` is output as it is.|
+|Line break `\n`|`<br>` tag.|
+|Quote (`> text`, `&gt; text` on log)|`<blockquote>` tag.|
+|Code block|`<pre>` tag. The content of the code block and the inline code is output as it is, without converting Emoji and so on.|
+|Bulleted / ordered list (`blocks` only)|`<ul>` / `<ol>` tags, including the nested list.|
+|Blocks of the application (`section`, `header`, `context`, `divider`, `image`, link button of `actions`)|Text and link of each block.|
+|Files|Link to the file with its title. Hidden or deleted files are ignored.|
+|Attachments (e.g. unfurled link and message)|`<blockquote>` tag with the author, the title, the text and the fields.|
+
+The following are not output: reactions, the structure of the thread (replies are output as normal messages), and the data other than messages such as canvases, lists and huddle transcripts.
 
 ### CLI
 
