@@ -11,6 +11,7 @@
       "**",
       "!**/*.md",
       "!packages/examples/sample",
+      "!packages/slack-log2md/tests/fixtures",
       "!packages/examples/work"
     ]
   },
