@@ -46,8 +46,14 @@ categories:
 change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS"
 # Add # and @ to prevent mentions.
 change-title-escapes: '\<*_&'
+# Exclude bot co-authors (e.g. `Copilot`, `xxxx[bot]`) from `$CHANGE_AUTHORS`.
+change-authors-exclude-bots: true
 
 replacers:
+  # Remove AI agents co-authored as a regular user account, which `change-authors-exclude-bots` cannot detect.
+  # Add the account to the alternation, e.g. `(?:claude|xxxx)`.
+  - search: '/, @(?:claude)(?![\w-])|(?<![\w-])@(?:claude)(?![\w-])(?:, )?/g'
+    replace: ""
   # Remove the type prefix (e.g. `feat: `, `fix(cli)!: `) and capitalize the title.
   - target: change-title
     search: '/^(?:feat|fix|docs|style|refactor|test|chore)(?:\([^)]*\))?!?: (.*)$/'
