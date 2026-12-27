@@ -1,3 +1,5 @@
+import type { Block } from "./blocks.js";
+
 /** Reaction to the message. */
 export type Reaction = {
   /** Predefined reaction name. e.g. `clap`. */
@@ -43,8 +45,12 @@ export type UserProfile = {
  * It actually has a lot of properties, but it is limited to what is needed as a message.
  */
 export type File = {
-  /** Permanent link for the file. */
+  /** Permanent link for the file. Empty if the file is hidden or deleted. e.g. `mode` is `hidden_by_limit`, `tombstone`. */
   permalink: string;
+  /** Title of the file. Empty if it is not set. */
+  title: string;
+  /** Name of the file. Empty if it is not set. */
+  name: string;
 };
 
 /**
@@ -59,6 +65,32 @@ export type Attachement = {
   pretext: string;
   /** This is the main text in a message attachment, and can contain standard message markup. */
   text: string;
+  /** Title of the attachment. e.g. Title of the unfurled web page. */
+  title: string;
+  /** URL linked from the title. JSON: `title_link`. */
+  titleLink: string;
+  /** Name of the author. e.g. The user of the unfurled message. JSON: `author_name`. */
+  authorName: string;
+  /** Fields displayed as a table. */
+  fields: AttachementField[];
+  /** Blocks (Block Kit) of the attachment. e.g. Body of the unfurled message. */
+  blocks: Block[];
+};
+
+/** Field of the attachment. */
+export type AttachementField = {
+  /** Title of the field. */
+  title: string;
+  /** Value of the field, and can contain standard message markup. */
+  value: string;
+};
+
+/** Profile of the bot that posted the message. */
+export type BotProfile = {
+  /** Name of the bot. */
+  name: string;
+  /** Icon image URL (72x72). JSON: `icons.image_72`. */
+  image72: string;
 };
 
 /** Message on channel. */
@@ -81,6 +113,10 @@ export type Message = {
   files: File[];
   /** An attached messages to the message */
   attachments: Attachement[];
+  /** Blocks (Block Kit) that are the structured body of the message. e.g. `rich_text`. Empty for the old log. */
+  blocks: Block[];
+  /** Profile of the bot. JSON: `bot_profile`. */
+  botProfile?: BotProfile;
   /** Purpose text. Replaced special links. */
   purpose?: string;
   /** Identifier of client message (UUID?). JSON: 'client_msg_id'. */
@@ -183,10 +219,46 @@ const parseFiles = (obj: any): File[] => {
   for (const value of obj) {
     files.push({
       permalink: value.permalink || "",
+      title: value.title || "",
+      name: value.name || "",
     });
   }
 
   return files;
+};
+
+/**
+ * Parse blocks (Block Kit) by message.
+ * @param obj Object of the array value.
+ * @returns Blocks.
+ */
+const parseBlocks = (obj: any): Block[] => {
+  if (!Array.isArray(obj)) {
+    return [];
+  }
+
+  return obj.filter((value) => typeof value?.type === "string");
+};
+
+/**
+ * Parse fields by attachment.
+ * @param obj Object of the array value.
+ * @returns Fields.
+ */
+const parseAttachementFields = (obj: any): AttachementField[] => {
+  const fields: AttachementField[] = [];
+  if (!Array.isArray(obj)) {
+    return fields;
+  }
+
+  for (const value of obj) {
+    fields.push({
+      title: value.title || "",
+      value: value.value || "",
+    });
+  }
+
+  return fields;
 };
 
 /**
@@ -205,6 +277,11 @@ const parseAttachements = (obj: any): Attachement[] => {
       fallback: value.fallback || "",
       pretext: value.pretext || "",
       text: value.text || "",
+      title: value.title || "",
+      titleLink: value.title_link || "",
+      authorName: value.author_name || "",
+      fields: parseAttachementFields(value.fields),
+      blocks: parseBlocks(value.blocks),
     });
   }
 
@@ -246,6 +323,13 @@ const parseMessage = (obj: any): Message => {
     replies: parseReplies(obj.replies),
     files: parseFiles(obj.files),
     attachments: parseAttachements(obj.attachments),
+    blocks: parseBlocks(obj.blocks),
+    botProfile: obj.bot_profile
+      ? {
+          name: obj.bot_profile.name || "",
+          image72: obj.bot_profile.icons?.image_72 || "",
+        }
+      : undefined,
     purpose: obj.purpose,
     clientMessageId: obj.client_msg_id,
     team: obj.team,

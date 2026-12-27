@@ -101,4 +101,62 @@ describe("parseMessage", () => {
     );
     expect(attachment.text).toBe("<!here> Text");
   });
+
+  test("Blocks, bot profile, files and attachments", () => {
+    const message = parseMessage({
+      type: "message",
+      ts: "1796461200.000100",
+      text: "Text",
+      blocks: [{ type: "rich_text", elements: [] }, "invalid", null],
+      bot_profile: {
+        name: "Bot",
+        icons: { image_72: "https://example.com/72.png" },
+      },
+      files: [
+        {
+          permalink: "https://example.com/file",
+          title: "Title",
+          name: "a.png",
+        },
+        { id: "F1", mode: "hidden_by_limit" },
+      ],
+      attachments: [
+        {
+          title: "Title",
+          title_link: "https://example.com/",
+          author_name: "Author",
+          fields: [{ title: "Key", value: "Value", short: true }],
+          blocks: [{ type: "rich_text", elements: [] }],
+        },
+      ],
+    });
+
+    expect(message.blocks).toEqual([{ type: "rich_text", elements: [] }]);
+    expect(message.botProfile).toEqual({
+      name: "Bot",
+      image72: "https://example.com/72.png",
+    });
+    expect(message.files).toEqual([
+      { permalink: "https://example.com/file", title: "Title", name: "a.png" },
+      { permalink: "", title: "", name: "" },
+    ]);
+    expect(message.attachments).toEqual([
+      {
+        fallback: "",
+        pretext: "",
+        text: "",
+        title: "Title",
+        titleLink: "https://example.com/",
+        authorName: "Author",
+        fields: [{ title: "Key", value: "Value" }],
+        blocks: [{ type: "rich_text", elements: [] }],
+      },
+    ]);
+  });
+
+  test("Old log without blocks", () => {
+    const message = parseMessage(values[0]);
+    expect(message.blocks).toEqual([]);
+    expect(message.botProfile).toBeUndefined();
+  });
 });

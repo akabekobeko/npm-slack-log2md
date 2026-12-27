@@ -1,0 +1,501 @@
+[
+    {
+        "user": "USERID",
+        "type": "message",
+        "ts": "1796461200.000100",
+        "client_msg_id": "00000000-0000-4000-8000-000000000100",
+        "text": "Released *v2.0.0* :tada: <https://example.com/releases/v2.0.0|Release notes>\n• Supports `a | b` and _rich text_\n• See <@USERID> in <#CHANNELID> <!here>\n    ◦ Nested item\n1. First\n2. Second\n&gt; Quoted text\n```const value = a || b;\nconsole.log(`&lt;${value}&gt;`);```\nEscaped: *not bold* _not italic_ &lt;tag&gt; [link] ~done~",
+        "team": "TEAMID",
+        "user_team": "TEAMID",
+        "source_team": "TEAMID",
+        "user_profile": {
+            "avatar_hash": "hash",
+            "image_72": "https://example.com/test/72.png",
+            "first_name": "test",
+            "real_name": "test",
+            "display_name": "test",
+            "team": "TEAMID",
+            "name": "test",
+            "is_restricted": false,
+            "is_ultra_restricted": false
+        },
+        "blocks": [
+            {
+                "type": "rich_text",
+                "block_id": "b1",
+                "elements": [
+                    {
+                        "type": "rich_text_section",
+                        "elements": [
+                            {
+                                "type": "text",
+                                "text": "Released "
+                            },
+                            {
+                                "type": "text",
+                                "text": "v2.0.0",
+                                "style": {
+                                    "bold": true
+                                }
+                            },
+                            {
+                                "type": "text",
+                                "text": " "
+                            },
+                            {
+                                "type": "emoji",
+                                "name": "tada",
+                                "unicode": "1f389"
+                            },
+                            {
+                                "type": "text",
+                                "text": " "
+                            },
+                            {
+                                "type": "link",
+                                "url": "https://example.com/releases/v2.0.0",
+                                "text": "Release notes"
+                            },
+                            {
+                                "type": "text",
+                                "text": "\n"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_list",
+                        "style": "bullet",
+                        "indent": 0,
+                        "border": 0,
+                        "elements": [
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "Supports "
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "a | b",
+                                        "style": {
+                                            "code": true
+                                        }
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": " and "
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "rich text",
+                                        "style": {
+                                            "italic": true
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "See "
+                                    },
+                                    {
+                                        "type": "user",
+                                        "user_id": "USERID"
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": " in "
+                                    },
+                                    {
+                                        "type": "channel",
+                                        "channel_id": "CHANNELID"
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": " "
+                                    },
+                                    {
+                                        "type": "broadcast",
+                                        "range": "here"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_list",
+                        "style": "bullet",
+                        "indent": 1,
+                        "border": 0,
+                        "elements": [
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "Nested item"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_list",
+                        "style": "ordered",
+                        "indent": 0,
+                        "border": 0,
+                        "elements": [
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "First"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "Second"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_quote",
+                        "elements": [
+                            {
+                                "type": "text",
+                                "text": "Quoted text"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_preformatted",
+                        "border": 0,
+                        "elements": [
+                            {
+                                "type": "text",
+                                "text": "const value = a || b;\nconsole.log(`<${value}>`);"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "rich_text_section",
+                        "elements": [
+                            {
+                                "type": "text",
+                                "text": "Escaped: *not bold* _not italic_ <tag> [link] "
+                            },
+                            {
+                                "type": "text",
+                                "text": "done",
+                                "style": {
+                                    "strike": true
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "edited": {
+            "user": "USERID",
+            "ts": "1796461260.000000"
+        },
+        "reactions": [
+            {
+                "name": "+1",
+                "users": [
+                    "USERID"
+                ],
+                "count": 1
+            }
+        ]
+    },
+    {
+        "user": "USERID",
+        "type": "message",
+        "ts": "1796461500.000200",
+        "client_msg_id": "00000000-0000-4000-8000-000000000200",
+        "text": "Old log has only `text`: <https://example.com/issues/1|Issue #1>, <https://example.com/>, <!channel> and `a | b`",
+        "team": "TEAMID",
+        "user_team": "TEAMID",
+        "source_team": "TEAMID",
+        "user_profile": {
+            "avatar_hash": "hash",
+            "image_72": "https://example.com/test/72.png",
+            "first_name": "test",
+            "real_name": "test",
+            "display_name": "test",
+            "team": "TEAMID",
+            "name": "test",
+            "is_restricted": false,
+            "is_ultra_restricted": false
+        }
+    },
+    {
+        "user": "BOTUSERID2",
+        "type": "message",
+        "ts": "1796461800.000300",
+        "bot_id": "BOTID2",
+        "app_id": "APPID2",
+        "text": "Build finished",
+        "team": "TEAMID",
+        "bot_profile": {
+            "id": "BOTID2",
+            "app_id": "APPID2",
+            "user_id": "BOTUSERID2",
+            "name": "Notifier",
+            "icons": {
+                "image_36": "https://example.com/notifier/36.png",
+                "image_48": "https://example.com/notifier/48.png",
+                "image_72": "https://example.com/notifier/72.png"
+            },
+            "deleted": false,
+            "updated": 1700000000,
+            "team_id": "TEAMID"
+        },
+        "blocks": [
+            {
+                "type": "header",
+                "block_id": "h1",
+                "text": {
+                    "type": "plain_text",
+                    "text": "Build finished :white_check_mark:",
+                    "emoji": true
+                }
+            },
+            {
+                "type": "section",
+                "block_id": "s1",
+                "text": {
+                    "type": "mrkdwn",
+                    "text": "<https://example.com/builds/42|Build #42> by <@USERID>",
+                    "verbatim": false
+                },
+                "fields": [
+                    {
+                        "type": "mrkdwn",
+                        "text": "*Branch*: `main`",
+                        "verbatim": false
+                    },
+                    {
+                        "type": "mrkdwn",
+                        "text": "*Result*: Success",
+                        "verbatim": false
+                    }
+                ]
+            },
+            {
+                "type": "divider",
+                "block_id": "d1"
+            },
+            {
+                "type": "context",
+                "block_id": "c1",
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": "Duration: 1m 23s",
+                        "verbatim": false
+                    }
+                ]
+            },
+            {
+                "type": "actions",
+                "block_id": "a1",
+                "elements": [
+                    {
+                        "type": "button",
+                        "action_id": "open",
+                        "text": {
+                            "type": "plain_text",
+                            "text": "Open",
+                            "emoji": true
+                        },
+                        "url": "https://example.com/builds/42",
+                        "value": "open"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "user": "USERID",
+        "type": "message",
+        "ts": "1796462100.000400",
+        "client_msg_id": "00000000-0000-4000-8000-000000000400",
+        "text": "<https://example.com/blog/post>",
+        "team": "TEAMID",
+        "user_team": "TEAMID",
+        "source_team": "TEAMID",
+        "user_profile": {
+            "avatar_hash": "hash",
+            "image_72": "https://example.com/test/72.png",
+            "first_name": "test",
+            "real_name": "test",
+            "display_name": "test",
+            "team": "TEAMID",
+            "name": "test",
+            "is_restricted": false,
+            "is_ultra_restricted": false
+        },
+        "blocks": [
+            {
+                "type": "rich_text",
+                "block_id": "b4",
+                "elements": [
+                    {
+                        "type": "rich_text_section",
+                        "elements": [
+                            {
+                                "type": "link",
+                                "url": "https://example.com/blog/post"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "attachments": [
+            {
+                "id": 1,
+                "from_url": "https://example.com/blog/post",
+                "original_url": "https://example.com/blog/post",
+                "service_name": "Example Blog",
+                "title": "Sample post",
+                "title_link": "https://example.com/blog/post",
+                "text": "Summary of the sample post.",
+                "fallback": "Example Blog: Sample post",
+                "image_url": "https://example.com/blog/post.png"
+            },
+            {
+                "id": 2,
+                "is_msg_unfurl": true,
+                "author_id": "USERID",
+                "author_name": "test",
+                "channel_id": "CHANNELID",
+                "ts": "1796461500.000200",
+                "from_url": "https://example.slack.com/archives/CHANNELID/p0000000000000200",
+                "fallback": "[December 5th, 2026 9:05 AM] test: Unfurled message",
+                "text": "Unfurled *message*",
+                "message_blocks": [],
+                "blocks": [
+                    {
+                        "type": "rich_text",
+                        "block_id": "b5",
+                        "elements": [
+                            {
+                                "type": "rich_text_section",
+                                "elements": [
+                                    {
+                                        "type": "text",
+                                        "text": "Unfurled "
+                                    },
+                                    {
+                                        "type": "text",
+                                        "text": "message",
+                                        "style": {
+                                            "bold": true
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 3,
+                "color": "36a64f",
+                "fallback": "Issue created",
+                "title": "Issue created",
+                "fields": [
+                    {
+                        "title": "Assignee",
+                        "value": "<@USERID>",
+                        "short": true
+                    },
+                    {
+                        "title": "Priority",
+                        "value": "High",
+                        "short": true
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "user": "USERID",
+        "type": "message",
+        "ts": "1796462400.000500",
+        "client_msg_id": "00000000-0000-4000-8000-000000000500",
+        "text": "Files.",
+        "team": "TEAMID",
+        "user_team": "TEAMID",
+        "source_team": "TEAMID",
+        "user_profile": {
+            "avatar_hash": "hash",
+            "image_72": "https://example.com/test/72.png",
+            "first_name": "test",
+            "real_name": "test",
+            "display_name": "test",
+            "team": "TEAMID",
+            "name": "test",
+            "is_restricted": false,
+            "is_ultra_restricted": false
+        },
+        "upload": true,
+        "files": [
+            {
+                "id": "FILEID1",
+                "created": 1796461200,
+                "timestamp": 1796461200,
+                "name": "screenshot.png",
+                "title": "Screenshot [1]",
+                "mimetype": "image/png",
+                "filetype": "png",
+                "pretty_type": "PNG",
+                "user": "USERID",
+                "mode": "hosted",
+                "permalink": "https://example.slack.com/files/USERID/FILEID1/screenshot.png"
+            },
+            {
+                "id": "FILEID2",
+                "mode": "hidden_by_limit"
+            }
+        ]
+    },
+    {
+        "user": "USERID",
+        "type": "message",
+        "ts": "1796462700.000600",
+        "client_msg_id": "00000000-0000-4000-8000-000000000600",
+        "text": ":+1::skin-tone-3: Done :custom-emoji:",
+        "team": "TEAMID",
+        "user_team": "TEAMID",
+        "source_team": "TEAMID",
+        "user_profile": {
+            "avatar_hash": "hash",
+            "image_72": "https://example.com/test/72.png",
+            "first_name": "test",
+            "real_name": "test",
+            "display_name": "test",
+            "team": "TEAMID",
+            "name": "test",
+            "is_restricted": false,
+            "is_ultra_restricted": false
+        },
+        "thread_ts": "1796461200.000100",
+        "parent_user_id": "USERID"
+    }
+]

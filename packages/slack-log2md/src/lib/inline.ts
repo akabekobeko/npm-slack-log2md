@@ -1,0 +1,148 @@
+import type { Channel } from "./channel.js";
+import emoji from "./emoji.js";
+import { getNameFromUser } from "./metadata.js";
+import type { User } from "./user.js";
+
+/** Data referenced when converting a message. */
+export type Context = {
+  /** Dictionary (id/channel) of the channels. */
+  channels: Map<string, Channel>;
+  /** Dictionary (id/user) of the users. */
+  users: Map<string, User>;
+};
+
+/** Unicode code points of the skin tone modifier. e.g. `:skin-tone-2:` */
+const SKIN_TONES: Record<string, number> = {
+  "2": 0x1f3fb,
+  "3": 0x1f3fc,
+  "4": 0x1f3fd,
+  "5": 0x1f3fe,
+  "6": 0x1f3ff,
+};
+
+/**
+ * Escape the plain text so that it is displayed as it is in Markdown and HTML.
+ * Line breaks are converted to `<br>`, because the text is placed in a table cell.
+ * @param text Plain text.
+ * @returns Escaped text.
+ */
+export const escapeText = (text: string): string => {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[\\`*_[\]~$]/g, "\\$&")
+    .replace(/\r\n?|[\n\u2028\u2029]/g, "<br>");
+};
+
+/**
+ * Escape the text placed in a cell of the Markdown table.
+ * `|` is a delimiter of cells and line breaks are a delimiter of rows.
+ * @param text Text of the cell.
+ * @returns Escaped text.
+ */
+export const escapeTableCell = (text: string): string => {
+  return text.replace(/\|/g, "\\|").replace(/\r\n?|[\n\u2028\u2029]/g, "<br>");
+};
+
+/**
+ * Create the inline code. e.g. `@user`
+ * @param text Text.
+ * @returns Markdown text.
+ */
+const createCode = (text: string): string => {
+  return `\`${text.replace(/`/g, "'")}\``;
+};
+
+/**
+ * Create the Markdown link.
+ * @param url URL.
+ * @param label Label, it must be escaped as Markdown. If omitted, the URL is displayed.
+ * @returns Markdown text.
+ */
+export const createLink = (url: string, label = ""): string => {
+  const dest = url.replace(
+    /[\s()<>|\\]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`,
+  );
+
+  return label === "" || label === url ? `<${dest}>` : `[${label}](${dest})`;
+};
+
+/**
+ * Create the mention of the user. e.g. `@user`
+ * @param id Identifier of the user.
+ * @param context Data referenced when converting.
+ * @param label Alternative name used when the user is not found.
+ * @returns Markdown text.
+ */
+export const createUserMention = (
+  id: string,
+  context: Context,
+  label = "",
+): string => {
+  const user = context.users.get(id);
+  const name = user ? getNameFromUser(user) : "";
+  return createCode(`@${name || label || id}`);
+};
+
+/**
+ * Create the mention of the channel. e.g. `#channel`
+ * @param id Identifier of the channel.
+ * @param context Data referenced when converting.
+ * @param label Alternative name used when the channel is not found.
+ * @returns Markdown text.
+ */
+export const createChannelMention = (
+  id: string,
+  context: Context,
+  label = "",
+): string => {
+  const channel = context.channels.get(id);
+  return createCode(`#${channel?.name || label || id}`);
+};
+
+/**
+ * Create the special mention. e.g. `@here`, `@channel`, `@everyone`, user group.
+ * @param name Name of the target.
+ * @returns Markdown text.
+ */
+export const createSpecialMention = (name: string): string => {
+  return createCode(`@${name.replace(/^@/, "")}`);
+};
+
+/**
+ * Get the Unicode characters of the Emoji.
+ * @param name Name of the Emoji without colons. e.g. `flag-gb`
+ * @returns Unicode characters. `undefined` if it is unknown, such as a custom Emoji.
+ */
+export const getEmoji = (name: string): string | undefined => {
+  // On Slack `-` but the short name is `_`, e.g. `:flag-gb:` -> `:flag_gb:`
+  for (const shortName of [`:${name}:`, `:${name.replace(/-/g, "_")}:`]) {
+    const unicode = emoji.shortnameToUnicode(shortName);
+    if (unicode !== shortName) {
+      return unicode;
+    }
+  }
+
+  return undefined;
+};
+
+/**
+ * Replace Emoji to Unicode char. e.g. `:flag-gb:` -> `🇬🇧`, `:+1::skin-tone-2:` -> `👍🏻`.
+ * @param text Text.
+ * @returns Replaced text.
+ */
+export const replaceEmoji = (text: string): string => {
+  return text.replace(
+    /(?<!\d):([a-zA-Z0-9_+'-]+):(?::skin-tone-([2-6]):)?/g,
+    (match, name: string, tone?: string) => {
+      const unicode = getEmoji(name);
+      if (!unicode) {
+        return match;
+      }
+
+      return tone ? unicode + String.fromCodePoint(SKIN_TONES[tone]) : unicode;
+    },
+  );
+};

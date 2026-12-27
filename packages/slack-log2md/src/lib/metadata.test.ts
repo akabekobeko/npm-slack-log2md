@@ -1,6 +1,7 @@
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { readMessages, readUsers } from "./log2md.js";
+import parseMessage from "./message.js";
 import getMetadata from "./metadata.js";
 
 const fixturesDir = path.resolve(import.meta.dirname, "../../tests/fixtures");
@@ -26,5 +27,23 @@ describe("getMetadata", () => {
     expect(data.time).toBe("07:02");
     expect(data.username).toBe("Sample Bot");
     expect(data.imageURL).toBe("https://example.com/bot/72.png");
+  });
+
+  test("Bot that is not included in the users", () => {
+    const message = parseMessage({
+      type: "message",
+      user: "UNKNOWN",
+      bot_id: "UNKNOWNBOT",
+      ts: "1796461200.000100",
+      text: "Text",
+      bot_profile: {
+        name: "Notifier",
+        icons: { image_72: "https://example.com/notifier/72.png" },
+      },
+    });
+    const data = getMetadata(message, new Map());
+    expect(data.time).toBe("09:00");
+    expect(data.username).toBe("Notifier");
+    expect(data.imageURL).toBe("https://example.com/notifier/72.png");
   });
 });

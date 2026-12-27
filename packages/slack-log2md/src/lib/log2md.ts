@@ -110,6 +110,12 @@ const readArrayFromJSON = async (filePath: string): Promise<any[]> => {
 };
 
 /**
+ * JSON files of the conversations other than public channels.
+ * They are included only in the export of all conversations, such as private channels (`groups.json`) and group DMs (`mpims.json`).
+ */
+const OPTIONAL_CHANNEL_FILES = ["groups.json", "mpims.json"];
+
+/**
  * Read channel information from JSON file.
  * @param dir Path of JSON directory.
  * @returns Dictionary (id/channel) of the channels.
@@ -118,8 +124,14 @@ export const readChannels = async (
   dir: string,
 ): Promise<Map<string, Channel>> => {
   const values = await readArrayFromJSON(path.join(dir, "channels.json"));
-  const channels = new Map<string, Channel>();
+  for (const fileName of OPTIONAL_CHANNEL_FILES) {
+    const filePath = path.join(dir, fileName);
+    if (fs.existsSync(filePath)) {
+      values.push(...(await readArrayFromJSON(filePath)));
+    }
+  }
 
+  const channels = new Map<string, Channel>();
   for (const value of values) {
     const channel = parseChannel(value);
     channels.set(channel.id, channel);

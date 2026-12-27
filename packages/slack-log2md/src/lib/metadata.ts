@@ -177,12 +177,13 @@ const getName = (message: Message, user: User | undefined): string => {
   }
 
   // From the user information if not in the message
-  if (user) {
-    return getNameFromUser(user);
+  const name = user ? getNameFromUser(user) : "";
+  if (name !== "") {
+    return name;
   }
 
-  // May be an Exception
-  return "";
+  // The bot may not be included in the users. e.g. Removed application
+  return message.botProfile ? message.botProfile.name : "";
 };
 
 const getImageURL = (message: Message, user: User | undefined): string => {
@@ -192,12 +193,12 @@ const getImageURL = (message: Message, user: User | undefined): string => {
   }
 
   // Slack bot or otherwise
-  if (user) {
+  if (user && user.profile.image72 !== "") {
     return user.profile.image72;
   }
 
   // Image is optional, do not make it an Exception
-  return "";
+  return message.botProfile ? message.botProfile.image72 : "";
 };
 
 /**
