@@ -38,7 +38,7 @@
     "build": "tsc",
     "watch": "tsc -w",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
-    "prepublishOnly": "pnpm run clean && pnpm run build",
+    "prepack": "pnpm run clean && pnpm run build",
     "tsc": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

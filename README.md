@@ -45,7 +45,7 @@ Release notes are drafted by [Release Drafter](https://github.com/release-drafte
 1. Merge the pull request. The draft of the next release is created or updated in [Releases](https://github.com/akabekobeko/npm-slack-log2md/releases).
 1. Review the draft, edit the notes if necessary (e.g. migration guide of breaking changes), and publish it. The tag `vX.Y.Z` is created.
 1. The `bump-version` workflow creates a pull request that updates `version` of `packages/slack-log2md/package.json`. Merge it.
-1. Publish the package with `pnpm publish` in `packages/slack-log2md`. `prepublishOnly` cleans and builds `dist` before publishing. `LICENSE` in the root directory is added to the package by pnpm.
+1. Publish the package with `pnpm publish` in `packages/slack-log2md`. `prepack` cleans and builds `dist` before packing, so `pnpm pack` also generates it. `LICENSE` in the root directory is added to the package by pnpm.
 
 |Label|Branch / Title|Category|Version|
 |---|---|---|---|
