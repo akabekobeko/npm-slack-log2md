@@ -10,7 +10,7 @@ if (target !== "sample" && target !== "work") {
 const options: Options = {
   report: true,
   groupingSameDayByUTC: true,
-  githubWiki: true,
+  githubWiki: false,
   ignore: {
     channelLogin: true,
   },
