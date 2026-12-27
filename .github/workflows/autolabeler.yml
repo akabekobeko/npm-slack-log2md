@@ -1,0 +1,22 @@
+name: autolabeler
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  auto-label:
+    # The token is read-only for pull requests from forks and Dependabot, so skip them.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      # Rules are defined in `autolabeler` of `.github/release-drafter.yml`.
+      - uses: release-drafter/release-drafter/autolabeler@v8

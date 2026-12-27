@@ -1,0 +1,101 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+
+# Version is resolved by the highest `semver-increment` of the matched categories.
+categories:
+  - title: "💥 Breaking Changes"
+    semver-increment: major
+    exclusive: true
+    when:
+      label: "breaking"
+  - title: "🚀 Features"
+    semver-increment: minor
+    when:
+      label: "feat"
+  - title: "🐛 Bug Fixes"
+    semver-increment: patch
+    when:
+      labels:
+        - "fix"
+        - "bug"
+  - title: "📝 Documentation"
+    semver-increment: patch
+    when:
+      label: "docs"
+  - title: "🧰 Maintenance"
+    semver-increment: patch
+    when:
+      labels:
+        - "chore"
+        - "refactor"
+        - "style"
+        - "test"
+  - title: "⬆️ Dependencies"
+    semver-increment: patch
+    collapse-after: 5
+    when:
+      label: "dependencies"
+  # Pull requests that should not appear in the release notes, e.g. version bump.
+  - type: "pre-exclude"
+    when:
+      label: "skip-changelog"
+  # Fallback for pull requests without any labels above.
+  - type: "version-resolver"
+    semver-increment: patch
+
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS"
+# Add # and @ to prevent mentions.
+change-title-escapes: '\<*_&'
+
+replacers:
+  # Remove the type prefix (e.g. `feat: `, `fix(cli)!: `) and capitalize the title.
+  - target: change-title
+    search: '/^(?:feat|fix|docs|style|refactor|test|chore)(?:\([^)]*\))?!?: (.*)$/'
+    replace: '\u$1'
+
+template: |
+  $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
+
+# Label pull requests by the branch name (e.g. `feat/xxxx`) or the title (e.g. `feat: xxxx`).
+# See: https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716
+autolabeler:
+  - labels: ["breaking"]
+    title:
+      - '/^\w+(\([^)]*\))?!:/'
+  - labels: ["feat"]
+    branch:
+      - '/^feat\/.+/'
+    title:
+      - '/^feat(\([^)]*\))?!?:/'
+  - labels: ["fix"]
+    branch:
+      - '/^fix\/.+/'
+    title:
+      - '/^fix(\([^)]*\))?!?:/'
+  - labels: ["docs"]
+    branch:
+      - '/^docs\/.+/'
+    title:
+      - '/^docs(\([^)]*\))?!?:/'
+  - labels: ["style"]
+    branch:
+      - '/^style\/.+/'
+    title:
+      - '/^style(\([^)]*\))?!?:/'
+  - labels: ["refactor"]
+    branch:
+      - '/^refactor\/.+/'
+    title:
+      - '/^refactor(\([^)]*\))?!?:/'
+  - labels: ["test"]
+    branch:
+      - '/^test\/.+/'
+    title:
+      - '/^test(\([^)]*\))?!?:/'
+  - labels: ["chore"]
+    branch:
+      - '/^chore\/.+/'
+    title:
+      - '/^chore(\([^)]*\))?!?:/'

@@ -1,0 +1,21 @@
+name: release-drafter
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  update-release-draft:
+    runs-on: ubuntu-latest
+    permissions:
+      # To create and update the draft of a release.
+      contents: write
+      pull-requests: read
+
+    steps:
+      # Load `.github/release-drafter.yml` through the GitHub API, so checkout is not required.
+      - uses: release-drafter/release-drafter@v8
