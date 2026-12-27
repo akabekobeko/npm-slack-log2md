@@ -12,15 +12,35 @@ $ pnpm install
 
 ## Usage
 
+Each script specifies the directory that has `data` (input) and `dest` (output) by the first argument of `index.js` / `index.ts`.
 `js` is JavaScript. `ts` is TypeScript running on Node.js directly. Both are ES Modules.
-Both scripts build the local `slack-log2md` before running.
+All scripts build the local `slack-log2md` before running.
+
+|Script|Input|Output|
+|---|---|---|
+|`pnpm run sample:js`, `pnpm run sample:ts`|`sample/data`|`sample/dest`|
+|`pnpm run work:js`, `pnpm run work:ts`|`work/data`|`work/dest`|
+
+### sample
+
+Convert the sample data in this repository.
 
 ```shell
-$ pnpm run js
-$ pnpm run ts
+$ pnpm run sample:js
+$ pnpm run sample:ts
 ```
 
-Markdown files are output to the `dest` directory.
+### work
+
+Convert any data, e.g. the log exported from your Slack workspace.
+Put `channels.json`, `users.json` and the channel directories in `work/data`, then run the script.
+
+```shell
+$ pnpm run work:js
+$ pnpm run work:ts
+```
+
+Files in `work/data` and `work/dest` are ignored by Git.
 
 ## License
 

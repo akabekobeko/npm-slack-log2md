@@ -15,7 +15,8 @@
     "tsc": "pnpm --recursive run tsc",
     "build": "pnpm --filter slack-log2md run build",
     "watch": "pnpm --filter slack-log2md run watch",
-    "examples": "pnpm --filter examples-slack-log2md run js && pnpm --filter examples-slack-log2md run ts"
+    "examples": "pnpm --filter examples-slack-log2md run sample:js && pnpm --filter examples-slack-log2md run sample:ts",
+    "examples:work": "pnpm --filter examples-slack-log2md run work:js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12"

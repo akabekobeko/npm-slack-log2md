@@ -148,7 +148,8 @@ Run the following scripts in the root directory.
 |`pnpm run tsc`|Type check all packages without emitting files.|
 |`pnpm run build`|Build `slack-log2md` to `packages/slack-log2md/dist`.|
 |`pnpm run watch`|Build `slack-log2md` in watch mode.|
-|`pnpm run examples`|Run the examples of JavaScript and TypeScript.|
+|`pnpm run examples`|Run the examples of JavaScript and TypeScript with the sample data.|
+|`pnpm run examples:work`|Run the example with any data in `packages/examples/work/data`. See [packages/examples](packages/examples).|
 
 ## Release
 
