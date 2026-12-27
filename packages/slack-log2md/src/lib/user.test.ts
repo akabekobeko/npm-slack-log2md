@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import parseUser from "./user.js";
+
+const fixturesDir = path.resolve(import.meta.dirname, "../../tests/fixtures");
 
 describe("parseUser", () => {
   test("Parse", () => {
     const values = JSON.parse(
-      readFileSync("../examples/data/users.json", "utf8"),
+      readFileSync(path.join(fixturesDir, "users.json"), "utf8"),
     ) as any[];
     const user = parseUser(values[0]);
 

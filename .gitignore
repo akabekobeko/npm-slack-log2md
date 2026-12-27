@@ -63,10 +63,13 @@ typings/
 # Project
 dist/
 .*
-packages/examples/dest/
+packages/examples/sample/dest/
+packages/examples/work/dest/
+packages/examples/work/data/*
 packages/slack-log2md/README.md
 packages/slack-log2md/LICENSE
 package-lock.json
 !.gitignore
 !.github/
+!packages/examples/work/data/.gitkeep
 mise.local.toml

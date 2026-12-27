@@ -9,8 +9,10 @@
   "main": "index.js",
   "scripts": {
     "build:lib": "pnpm --filter slack-log2md run build",
-    "js": "pnpm run build:lib && node index.js",
-    "ts": "pnpm run build:lib && node index.ts",
+    "sample:js": "pnpm run build:lib && node index.js sample",
+    "sample:ts": "pnpm run build:lib && node index.ts sample",
+    "work:js": "pnpm run build:lib && node index.js work",
+    "work:ts": "pnpm run build:lib && node index.ts work",
     "tsc": "tsc --noEmit"
   },
   "dependencies": {

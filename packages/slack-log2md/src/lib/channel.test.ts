@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import parseChannel from "./channel.js";
+
+const fixturesDir = path.resolve(import.meta.dirname, "../../tests/fixtures");
 
 describe("parseChannel", () => {
   test("Parse", () => {
     const values = JSON.parse(
-      readFileSync("../examples/data/channels.json", "utf8"),
+      readFileSync(path.join(fixturesDir, "channels.json"), "utf8"),
     ) as any[];
     const channel = parseChannel(values[0]);
 

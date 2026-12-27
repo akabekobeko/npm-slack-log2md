@@ -1,13 +1,16 @@
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { readChannels, readMessages, readUsers } from "./log2md.js";
 import messagesToMarkdown from "./markdown.js";
 
+const fixturesDir = path.resolve(import.meta.dirname, "../../tests/fixtures");
+
 describe("messagesToMarkdown", () => {
   test("Create markdown", async () => {
-    const channels = await readChannels("../examples/data");
-    const users = await readUsers("../examples/data");
+    const channels = await readChannels(fixturesDir);
+    const users = await readUsers(fixturesDir);
     const messages = await readMessages(
-      "../examples/data/general/messages.json",
+      path.join(fixturesDir, "general/messages.json"),
     );
     const actual = messagesToMarkdown(messages, channels, users, {
       addUniqueMessageId: false,
@@ -26,10 +29,10 @@ describe("messagesToMarkdown", () => {
   });
 
   test("With an unique identifier of message", async () => {
-    const channels = await readChannels("../examples/data");
-    const users = await readUsers("../examples/data");
+    const channels = await readChannels(fixturesDir);
+    const users = await readUsers(fixturesDir);
     const messages = await readMessages(
-      "../examples/data/general/messages.json",
+      path.join(fixturesDir, "general/messages.json"),
     );
     const actual = messagesToMarkdown(messages, channels, users, {
       addUniqueMessageId: true,

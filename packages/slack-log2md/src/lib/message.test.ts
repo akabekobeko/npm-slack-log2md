@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import parseMessage from "./message.js";
 
+const fixturesDir = path.resolve(import.meta.dirname, "../../tests/fixtures");
+
 describe("parseMessage", () => {
   const values = JSON.parse(
-    readFileSync("../examples/data/general/messages.json", "utf8"),
+    readFileSync(path.join(fixturesDir, "general/messages.json"), "utf8"),
   ) as any[];
 
   test("Channel join", () => {
