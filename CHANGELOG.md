@@ -1,5 +1,7 @@
 # ChangeLog
 
+Release notes after v1.5.0 are published in [Releases](https://github.com/akabekobeko/npm-slack-log2md/releases). This file is no longer updated after the next release.
+
 ## Unreleased
 
 ### Breaking Changes

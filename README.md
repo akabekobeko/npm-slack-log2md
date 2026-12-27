@@ -150,11 +150,33 @@ Run the following scripts in the root directory.
 |`pnpm run watch`|Build `slack-log2md` in watch mode.|
 |`pnpm run examples`|Run the examples of JavaScript and TypeScript.|
 
-`README.md` and `LICENSE` in the root directory are copied to `packages/slack-log2md` when packing, so publish the package with `pnpm publish` in `packages/slack-log2md`.
+## Release
+
+Release notes are drafted by [Release Drafter](https://github.com/release-drafter/release-drafter) from the merged pull requests.
+
+1. Create a pull request to `main`. It is labeled automatically by the branch name or the title, and the label decides the category of the release notes and the next version.
+1. Merge the pull request. The draft of the next release is created or updated in [Releases](https://github.com/akabekobeko/npm-slack-log2md/releases).
+1. Review the draft, edit the notes if necessary (e.g. migration guide of breaking changes), and publish it. The tag `vX.Y.Z` is created.
+1. The `bump-version` workflow creates a pull request that updates `version` of `packages/slack-log2md/package.json`. Merge it.
+1. Publish the package with `pnpm publish` in `packages/slack-log2md`. `README.md` and `LICENSE` in the root directory are copied to `packages/slack-log2md` when packing.
+
+|Label|Branch / Title|Category|Version|
+|---|---|---|---|
+|`breaking`|`feat!: xxxx`|💥 Breaking Changes|major|
+|`feat`|`feat/xxxx`, `feat: xxxx`|🚀 Features|minor|
+|`fix`, `bug`|`fix/xxxx`, `fix: xxxx`|🐛 Bug Fixes|patch|
+|`docs`|`docs/xxxx`, `docs: xxxx`|📝 Documentation|patch|
+|`chore`, `refactor`, `style`, `test`|`chore/xxxx`, `chore: xxxx`, ...|🧰 Maintenance|patch|
+|`dependencies`|Added by Dependabot|⬆️ Dependencies|patch|
+|`skip-changelog`|Added to the pull request of `bump-version`|Excluded from the release notes|-|
+
+- The `breaking` label is added by `!` after the type of the title, or add it manually.
+- The pull request of `bump-version` is created with `GITHUB_TOKEN`, so the `test` workflow is not triggered by it.
 
 # ChangeLog
 
-- [CHANGELOG](CHANGELOG.md)
+- [Releases](https://github.com/akabekobeko/npm-slack-log2md/releases)
+- [CHANGELOG](CHANGELOG.md) (v1.5.0 or earlier)
 
 # License
 
