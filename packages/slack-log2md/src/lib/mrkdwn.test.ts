@@ -109,6 +109,16 @@ describe("mrkdwnToMarkdown", () => {
       "<code>\\*x\\* a\\_b :+1: &lt;tag&gt; Label https://example.com/ @alice @here</code> 👍",
     );
 
+    // The escaped URL is not linked automatically
+    expect(
+      mrkdwnToMarkdown(
+        "`curl <https://example.com/a_b>` `<http://www.example.com/a_b|www.example.com/a_b>`",
+        context,
+      ),
+    ).toBe(
+      "<code>curl https\\://example.com/a\\_b</code> <code>www\\.example.com/a\\_b</code>",
+    );
+
     // The quote and the style span the inline code
     expect(mrkdwnToMarkdown("&gt; A `b` C\n*D `e` F*", context)).toBe(
       "<blockquote>A <code>b</code> C</blockquote><strong>D <code>e</code> F</strong>",

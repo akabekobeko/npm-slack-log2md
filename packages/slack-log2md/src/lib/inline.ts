@@ -27,7 +27,12 @@ const SKIN_TONES: Record<string, number> = {
  * @returns Escaped text.
  */
 export const escapeMarkdown = (text: string): string => {
-  return text.replace(/[\\`*_[\]~$]/g, "\\$&");
+  return (
+    text
+      .replace(/[\\`*_[\]~$]/g, "\\$&")
+      // In the URL linked automatically by GFM, backslashes are displayed as they are, so prevent the link
+      .replace(/(?::(?=\/\/)|(?<=www)\.)(?=[^\s<]*\\)/g, "\\$&")
+  );
 };
 
 /**

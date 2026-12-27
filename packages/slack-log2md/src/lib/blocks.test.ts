@@ -57,6 +57,20 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Escape the URL in the plain text", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [
+            text("curl http://localhost:3000/a_b https://example.com/"),
+          ],
+        }),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>curl http\\://localhost:3000/a\\_b https://example.com/</pre>",
+      );
+    });
+
     test("Style", () => {
       const blocks = [
         richText(
