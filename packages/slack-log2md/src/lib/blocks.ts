@@ -189,7 +189,8 @@ const convertInlineElements = (elements: any, context: Context): string => {
  * @returns HTML text.
  */
 const convertListItems = (items: ListItem[]): string => {
-  const stack: ListItem[] = [];
+  // `next` is the number of the next item in the ordered list
+  const stack: { indent: number; tag: string; next: number }[] = [];
   let html = "";
   const close = () => {
     html += `</li></${stack.pop()?.tag}>`;
@@ -210,15 +211,22 @@ const convertListItems = (items: ListItem[]): string => {
     }
 
     // A nested list is placed in the item of the parent list
-    if (stack.length === 0 || stack[stack.length - 1].indent < item.indent) {
+    let current = stack[stack.length - 1];
+    if (!current || current.indent < item.indent) {
       html +=
         item.tag === "ol" && 1 < item.start
           ? `<ol start="${item.start}">`
           : `<${item.tag}>`;
-      stack.push(item);
+      current = { indent: item.indent, tag: item.tag, next: item.start };
+      stack.push(current);
     }
 
-    html += `<li>${item.html}`;
+    // The list resumed after the nested list has its own number, it may be discontinuous
+    html +=
+      item.tag === "ol" && item.start !== current.next
+        ? `<li value="${item.start}">${item.html}`
+        : `<li>${item.html}`;
+    current.next = item.start + 1;
   }
 
   while (0 < stack.length) {

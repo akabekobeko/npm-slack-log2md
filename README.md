@@ -26,13 +26,13 @@ The generated Markdown file has the following format.
 
 |Time|Icon|Name|Message|
 |---|---|---|---|
-|13:43|![](https://example.com/test/72.png)|test|`@test` has joined the channel|
-|07:02|![](https://example.com/test/72.png)|test|`@test` `#general` Sample message<br>Sample<br><br>Sample|
+|13:43|![](https://example.com/test/72.png)|test|<code>@test</code> has joined the channel|
+|07:02|![](https://example.com/test/72.png)|test|<code>@test</code> <code>#general</code> Sample message<br>Sample<br><br>Sample|
 |07:02|![](https://example.com/bot/72.png)|Sample Bot|🇬🇧: Sample message.|
 |15:22|![](https://example.com/test/72.png)|test|Quote: <br><blockquote>Sample<br>Text</blockquote>Please read the above.|
 |18:09|![](https://example.com/test/72.png)|test|Code: <br><pre>const value = 'code';<br>console.log(value);</pre><br>Please read the above.|
 |18:09|![](https://example.com/test/72.png)|test|Files.<br>https://example.com/files/sample.jpg<br>https://example.com/files/sample.md|
-|18:09|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote>`@here` Text</blockquote>|
+|18:09|![](https://example.com/test/72.png)|test|Sample.<br>Pre-text<blockquote>[sample/example] Text</blockquote><br><blockquote><code>@here</code> Text</blockquote>|
 ```
 
 - The message is output as a `<table>` tag.
@@ -45,13 +45,13 @@ The message body is converted from `blocks` (Block Kit) if the message has it, o
 
 |Slack|Markdown|
 |---|---|
-|User, channel, `@here` / `@channel` / `@everyone`, user group|Enclose the target name in `<code>` tags. e.g. `@user`, `#channel`, `@here`|
+|User, channel, `@here` / `@channel` / `@everyone`, user group|Enclose the target name in `<code>` tags. e.g. `<code>@user</code>`, `<code>#channel</code>`, `<code>@here</code>`|
 |Link (`<URL>`, `<URL\|Label>`)|Markdown link.|
 |Emoji (e.g. `:smile:`, `:flag-gb:`, `:+1::skin-tone-2:`)|Unicode character. The custom Emoji is output as it is.|
-|Bold, italic, strikethrough, inline code|`<strong>`, `<em>`, `<del>` and `<code>` tags. `_italic_` and `` `code` `` of `text` are output as they are.|
+|Bold, italic, strikethrough, inline code|`<strong>`, `<em>`, `<del>` and `<code>` tags. `_italic_` of `text` is output as it is.|
 |Line break `\n`|`<br>` tag.|
 |Quote (`> text`, `&gt; text` on log)|`<blockquote>` tag.|
-|Code block|`<pre>` tag.|
+|Code block|`<pre>` tag. The content of the code block and the inline code is output as it is, without converting Emoji and so on.|
 |Bulleted / ordered list (`blocks` only)|`<ul>` / `<ol>` tags, including the nested list.|
 |Blocks of the application (`section`, `header`, `context`, `divider`, `image`, link button of `actions`)|Text and link of each block.|
 |Files|Link to the file with its title. Hidden or deleted files are ignored.|

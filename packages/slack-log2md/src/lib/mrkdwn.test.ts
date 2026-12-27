@@ -16,26 +16,35 @@ const context: Context = {
 describe("mrkdwnToMarkdown", () => {
   test("User", () => {
     expect(mrkdwnToMarkdown("<@U1> <@U1|bob>", context)).toBe(
-      "`@alice` `@alice`",
+      "<code>@alice</code> <code>@alice</code>",
     );
-    expect(mrkdwnToMarkdown("<@U2> <@U2|bob>", context)).toBe("`@U2` `@bob`");
+    expect(mrkdwnToMarkdown("<@U2> <@U2|bob>", context)).toBe(
+      "<code>@U2</code> <code>@bob</code>",
+    );
+
+    // Consecutive mentions are not combined
+    expect(mrkdwnToMarkdown("<@U1><@U2>", context)).toBe(
+      "<code>@alice</code><code>@U2</code>",
+    );
   });
 
   test("Channel", () => {
     expect(mrkdwnToMarkdown("<#C1> <#C1|> <#C1|old-name>", context)).toBe(
-      "`#general` `#general` `#general`",
+      "<code>#general</code> <code>#general</code> <code>#general</code>",
     );
     expect(mrkdwnToMarkdown("<#C2> <#C2|random>", context)).toBe(
-      "`#C2` `#random`",
+      "<code>#C2</code> <code>#random</code>",
     );
   });
 
   test("Special mention", () => {
     expect(
       mrkdwnToMarkdown("<!here> <!channel> <!everyone> <!here|here>", context),
-    ).toBe("`@here` `@channel` `@everyone` `@here`");
+    ).toBe(
+      "<code>@here</code> <code>@channel</code> <code>@everyone</code> <code>@here</code>",
+    );
     expect(mrkdwnToMarkdown("<!subteam^S1|@devs> <!subteam^S1>", context)).toBe(
-      "`@devs` `@S1`",
+      "<code>@devs</code> <code>@S1</code>",
     );
     expect(
       mrkdwnToMarkdown("<!date^1796461200^{date}|Dec 5, 2026>", context),
@@ -57,6 +66,9 @@ describe("mrkdwnToMarkdown", () => {
     expect(
       mrkdwnToMarkdown("<https://example.com/a b(1)|Label [1]>", context),
     ).toBe("[Label \\[1\\]](https://example.com/a%20b%281%29)");
+    expect(mrkdwnToMarkdown("<https://example.com/|C:\\>", context)).toBe(
+      "[C:\\\\](https://example.com/)",
+    );
   });
 
   test("Not the markup of Slack", () => {
@@ -77,8 +89,29 @@ describe("mrkdwnToMarkdown", () => {
     );
 
     // Not the style
-    expect(mrkdwnToMarkdown("2*3*4 a * b * c `*code*`", context)).toBe(
-      "2*3*4 a * b * c `*code*`",
+    expect(mrkdwnToMarkdown("2*3*4 a * b * c", context)).toBe(
+      "2*3*4 a * b * c",
+    );
+  });
+
+  test("Inline code", () => {
+    expect(mrkdwnToMarkdown("`a | b` `x``y`", context)).toBe(
+      "<code>a | b</code> <code>x</code><code>y</code>",
+    );
+
+    // The content is displayed as it is
+    expect(
+      mrkdwnToMarkdown(
+        "`*x* a_b :+1: &lt;tag&gt; <https://example.com/|Label> <https://example.com/> <@U1> <!here>` :+1:",
+        context,
+      ),
+    ).toBe(
+      "<code>\\*x\\* a\\_b :+1: &lt;tag&gt; Label https://example.com/ @alice @here</code> 👍",
+    );
+
+    // The quote and the style span the inline code
+    expect(mrkdwnToMarkdown("&gt; A `b` C\n*D `e` F*", context)).toBe(
+      "<blockquote>A <code>b</code> C</blockquote><strong>D <code>e</code> F</strong>",
     );
   });
 
@@ -103,12 +136,20 @@ describe("mrkdwnToMarkdown", () => {
       "A<br><pre>x = 1;<br>y = 2;</pre><br>B",
     );
 
-    // Without line breaks, and the content is not styled
-    expect(mrkdwnToMarkdown("```*x* :+1:``` *y*", context)).toBe(
-      "<pre>*x* :+1:</pre> <strong>y</strong>",
+    // Without line breaks
+    expect(mrkdwnToMarkdown("```x = 1;``` *y*", context)).toBe(
+      "<pre>x = 1;</pre> <strong>y</strong>",
     );
 
+    // The content is displayed as it is
+    expect(
+      mrkdwnToMarkdown(
+        "```*x* a_b :+1: `c` &lt;tag&gt; <https://example.com/|Label> <@U1>```",
+        context,
+      ),
+    ).toBe("<pre>\\*x\\* a\\_b :+1: \\`c\\` &lt;tag&gt; Label @alice</pre>");
+
     // Not closed
-    expect(mrkdwnToMarkdown("```x", context)).toBe("```x");
+    expect(mrkdwnToMarkdown("```x", context)).toBe("\\`\\`\\`x");
   });
 });

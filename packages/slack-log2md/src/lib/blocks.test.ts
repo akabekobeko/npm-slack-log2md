@@ -116,7 +116,7 @@ describe("blocksToMarkdown", () => {
         ),
       ];
       expect(blocksToMarkdown(blocks, context)).toBe(
-        "`@alice``@U2``#general``#C2``@here``@S1`",
+        "<code>@alice</code><code>@U2</code><code>#general</code><code>#C2</code><code>@here</code><code>@S1</code>",
       );
     });
 
@@ -190,6 +190,30 @@ describe("blocksToMarkdown", () => {
     });
   });
 
+  test("Ordered list resumed after the nested list", () => {
+    const list = (indent: number, offset: number, ...items: string[]) => {
+      return {
+        type: "rich_text_list",
+        style: "ordered",
+        indent,
+        offset,
+        elements: items.map((item) => section(text(item))),
+      };
+    };
+    const blocks = [
+      richText(
+        list(0, 0, "1"),
+        list(1, 0, "1-1"),
+        list(0, 1, "2", "3"),
+        list(1, 0, "3-1"),
+        list(0, 4, "5"),
+      ),
+    ];
+    expect(blocksToMarkdown(blocks, context)).toBe(
+      '<ol><li>1<ol><li>1-1</li></ol></li><li>2</li><li>3<ol><li>3-1</li></ol></li><li value="5">5</li></ol>',
+    );
+  });
+
   test("Blocks of the application", () => {
     const blocks: Block[] = [
       { type: "header", text: { type: "plain_text", text: "Title :+1: <1>" } },
@@ -225,7 +249,7 @@ describe("blocksToMarkdown", () => {
       },
     ];
     expect(blocksToMarkdown(blocks, context)).toBe(
-      "<strong>Title 👍 &lt;1&gt;</strong><br><strong>Bold</strong> `@alice`<br>[Field](https://example.com/)<hr>Context \\*plain\\*<br>[Alt](https://example.com/image.png)<br>[Open](https://example.com/open)",
+      "<strong>Title 👍 &lt;1&gt;</strong><br><strong>Bold</strong> <code>@alice</code><br>[Field](https://example.com/)<hr>Context \\*plain\\*<br>[Alt](https://example.com/image.png)<br>[Open](https://example.com/open)",
     );
   });
 

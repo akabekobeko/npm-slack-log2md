@@ -4,64 +4,126 @@ import {
   createLink,
   createSpecialMention,
   createUserMention,
+  escapeMarkdown,
+  getChannelMention,
+  getSpecialMention,
+  getUserMention,
   replaceEmoji,
 } from "./inline.js";
 
+/** Markup enclosed in `<>` of the mrkdwn. */
+type Markup =
+  | { type: "user" | "channel"; id: string; label: string }
+  | { type: "special"; name: string }
+  | { type: "text"; text: string }
+  | { type: "link"; url: string; label: string };
+
 /**
- * Convert the special mention and command. e.g. `<!here>`, `<!subteam^ID|@name>`, `<!date^...|fallback>`
+ * Parse the special mention and command. e.g. `<!here>`, `<!subteam^ID|@name>`, `<!date^...|fallback>`
  * @param target Target without `!`.
  * @param label Label.
- * @returns Markdown text. `undefined` if it is not supported.
+ * @returns Markup. `undefined` if it is not supported.
  */
-const convertSpecial = (target: string, label: string): string | undefined => {
+const parseSpecial = (target: string, label: string): Markup | undefined => {
   if (target === "here" || target === "channel" || target === "everyone") {
-    return createSpecialMention(target);
+    return { type: "special", name: target };
   }
 
   if (target.startsWith("subteam^")) {
-    return createSpecialMention(label || target.slice("subteam^".length));
+    return {
+      type: "special",
+      name: label || target.slice("subteam^".length),
+    };
   }
 
-  if (target.startsWith("date^")) {
-    return label || undefined;
+  if (target.startsWith("date^") && label !== "") {
+    return { type: "text", text: label };
   }
 
   return undefined;
 };
 
 /**
- * Convert the text enclosed in `<>` of the mrkdwn. Mention, link and so on.
+ * Parse the text enclosed in `<>` of the mrkdwn. Mention, link and so on.
  * e.g. `<@USERID>`, `<#CHANNELID|name>`, `<!here>`, `<https://example.com|Label>`
+ * @param inner Text in `<>`.
+ * @returns Markup. `undefined` if it is not the markup of Slack, e.g. `<!doctype html>`
+ */
+const parseMarkup = (inner: string): Markup | undefined => {
+  const index = inner.indexOf("|");
+  const target = index < 0 ? inner : inner.slice(0, index);
+  const label = index < 0 ? "" : inner.slice(index + 1);
+
+  if (/^@[A-Z0-9]+$/.test(target)) {
+    return { type: "user", id: target.slice(1), label };
+  }
+
+  if (/^#[A-Z0-9]+$/.test(target)) {
+    return { type: "channel", id: target.slice(1), label };
+  }
+
+  if (target.startsWith("!")) {
+    return parseSpecial(target.slice(1), label);
+  }
+
+  return /^[a-z][a-z0-9+.-]*:\S/i.test(target)
+    ? { type: "link", url: target, label }
+    : undefined;
+};
+
+/**
+ * Replace the markups enclosed in `<>` of the mrkdwn.
  * @param text Text.
  * @param context Data referenced when converting.
+ * @param isCode `true` if the text is a code. The markups are replaced to the plain text as displayed in Slack.
  * @returns Replaced text.
  */
-const replaceAngleBrackets = (text: string, context: Context): string => {
+const replaceMarkups = (
+  text: string,
+  context: Context,
+  isCode: boolean,
+): string => {
   return text.replace(/<([^<>\n]+)>/g, (_, inner: string) => {
-    const index = inner.indexOf("|");
-    const target = index < 0 ? inner : inner.slice(0, index);
-    const label = index < 0 ? "" : inner.slice(index + 1);
+    const markup = parseMarkup(inner);
+    switch (markup?.type) {
+      case "user":
+        return isCode
+          ? getUserMention(markup.id, context, markup.label)
+          : createUserMention(markup.id, context, markup.label);
 
-    if (/^@[A-Z0-9]+$/.test(target)) {
-      return createUserMention(target.slice(1), context, label);
+      case "channel":
+        return isCode
+          ? getChannelMention(markup.id, context, markup.label)
+          : createChannelMention(markup.id, context, markup.label);
+
+      case "special":
+        return isCode
+          ? getSpecialMention(markup.name)
+          : createSpecialMention(markup.name);
+
+      case "text":
+        return markup.text;
+
+      case "link":
+        return isCode
+          ? markup.label || markup.url
+          : createLink(markup.url, markup.label.replace(/[\\[\]]/g, "\\$&"));
+
+      default:
+        // Not the markup of Slack, so display it as it is
+        return `&lt;${inner}&gt;`;
     }
-
-    if (/^#[A-Z0-9]+$/.test(target)) {
-      return createChannelMention(target.slice(1), context, label);
-    }
-
-    if (target.startsWith("!")) {
-      const special = convertSpecial(target.slice(1), label);
-      if (special !== undefined) {
-        return special;
-      }
-    } else if (/^[a-z][a-z0-9+.-]*:\S/i.test(target)) {
-      return createLink(target, label.replace(/[[\]]/g, "\\$&"));
-    }
-
-    // Not the markup of Slack, so display it as it is. e.g. `<!doctype html>`
-    return `&lt;${inner}&gt;`;
   });
+};
+
+/**
+ * Convert the content of the code. It is displayed as it is, without Emoji and styles.
+ * @param text Content of the code. Characters of HTML are escaped by Slack.
+ * @param context Data referenced when converting.
+ * @returns Escaped text.
+ */
+const convertCode = (text: string, context: Context): string => {
+  return escapeMarkdown(replaceMarkups(text, context, true));
 };
 
 /**
@@ -99,15 +161,26 @@ const replaceStyle = (text: string): string => {
     return target.replace(regexp, `$1<${tag}>$2</${tag}>`);
   };
 
-  // The inline code is odd-numbered, it is not styled
-  return text
-    .split(/(`[^`\n]+`)/)
-    .map((part, index) =>
-      index % 2 === 1
-        ? part
-        : replace(replace(part, "\\*", "strong"), "~", "del"),
-    )
-    .join("");
+  return replace(replace(text, "\\*", "strong"), "~", "del");
+};
+
+/**
+ * Convert the text other than the code block.
+ * @param text Text.
+ * @param context Data referenced when converting.
+ * @returns Markdown text.
+ */
+const convertText = (text: string, context: Context): string => {
+  // Replace the inline codes with placeholders (Private use character), because the quote and the style span them
+  const codes: string[] = [];
+  const body = text.replace(/`([^`\n]+)`/g, (_, code: string) => {
+    codes.push(`<code>${convertCode(code, context)}</code>`);
+    return `\uE000${codes.length - 1}\uE000`;
+  });
+
+  return replaceBlockquote(
+    replaceStyle(replaceEmoji(replaceMarkups(body, context, false))),
+  ).replace(/\uE000(\d+)\uE000/g, (_, index: string) => codes[Number(index)]);
 };
 
 /**
@@ -120,22 +193,19 @@ const replaceStyle = (text: string): string => {
  */
 const mrkdwnToMarkdown = (text: string, context: Context): string => {
   // The code block is odd-numbered, e.g. "Text ```Code``` Text"
-  const parts = replaceAngleBrackets(
-    text.replace(/\r\n?|[\u2028\u2029]/g, "\n"),
-    context,
-  ).split("```");
+  const parts = text.replace(/\r\n?|[\u2028\u2029]/g, "\n").split("```");
   const hasUnclosed = parts.length % 2 === 0;
 
   return parts
     .map((part, index) => {
-      const isCode =
-        index % 2 === 1 && !(hasUnclosed && index === parts.length - 1);
-      if (isCode) {
-        return `<pre>${part.replace(/^\n|\n$/g, "")}</pre>`;
+      const isLast = index === parts.length - 1;
+      if (index % 2 === 1 && !(hasUnclosed && isLast)) {
+        const code = convertCode(part.replace(/^\n|\n$/g, ""), context);
+        return `<pre>${code}</pre>`;
       }
 
-      const body = replaceBlockquote(replaceStyle(replaceEmoji(part)));
-      return hasUnclosed && index === parts.length - 1 ? `\`\`\`${body}` : body;
+      const body = convertText(part, context);
+      return hasUnclosed && isLast ? `\\\`\\\`\\\`${body}` : body;
     })
     .join("")
     .replace(/\n/g, "<br>");

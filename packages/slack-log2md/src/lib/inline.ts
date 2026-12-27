@@ -21,18 +21,25 @@ const SKIN_TONES: Record<string, number> = {
 };
 
 /**
+ * Escape the special characters of Markdown so that they are displayed as they are.
+ * Characters of HTML are not escaped, use it for the text in which they are already escaped.
+ * @param text Text.
+ * @returns Escaped text.
+ */
+export const escapeMarkdown = (text: string): string => {
+  return text.replace(/[\\`*_[\]~$]/g, "\\$&");
+};
+
+/**
  * Escape the plain text so that it is displayed as it is in Markdown and HTML.
  * Line breaks are converted to `<br>`, because the text is placed in a table cell.
  * @param text Plain text.
  * @returns Escaped text.
  */
 export const escapeText = (text: string): string => {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/[\\`*_[\]~$]/g, "\\$&")
-    .replace(/\r\n?|[\n\u2028\u2029]/g, "<br>");
+  return escapeMarkdown(
+    text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+  ).replace(/\r\n?|[\n\u2028\u2029]/g, "<br>");
 };
 
 /**
@@ -46,12 +53,13 @@ export const escapeTableCell = (text: string): string => {
 };
 
 /**
- * Create the inline code. e.g. `@user`
- * @param text Text.
- * @returns Markdown text.
+ * Create the inline code. e.g. `<code>@user</code>`
+ * It is the HTML tag, because consecutive code spans of Markdown are combined into one.
+ * @param text Plain text.
+ * @returns HTML text.
  */
 const createCode = (text: string): string => {
-  return `\`${text.replace(/`/g, "'")}\``;
+  return `<code>${escapeText(text)}</code>`;
 };
 
 /**
@@ -70,45 +78,84 @@ export const createLink = (url: string, label = ""): string => {
 };
 
 /**
- * Create the mention of the user. e.g. `@user`
+ * Get the text of the mention of the user. e.g. `@user`
  * @param id Identifier of the user.
  * @param context Data referenced when converting.
  * @param label Alternative name used when the user is not found.
- * @returns Markdown text.
+ * @returns Plain text.
  */
-export const createUserMention = (
+export const getUserMention = (
   id: string,
   context: Context,
   label = "",
 ): string => {
   const user = context.users.get(id);
   const name = user ? getNameFromUser(user) : "";
-  return createCode(`@${name || label || id}`);
+  return `@${name || label || id}`;
 };
 
 /**
- * Create the mention of the channel. e.g. `#channel`
+ * Create the mention of the user. e.g. `<code>@user</code>`
+ * @param id Identifier of the user.
+ * @param context Data referenced when converting.
+ * @param label Alternative name used when the user is not found.
+ * @returns HTML text.
+ */
+export const createUserMention = (
+  id: string,
+  context: Context,
+  label = "",
+): string => {
+  return createCode(getUserMention(id, context, label));
+};
+
+/**
+ * Get the text of the mention of the channel. e.g. `#channel`
  * @param id Identifier of the channel.
  * @param context Data referenced when converting.
  * @param label Alternative name used when the channel is not found.
- * @returns Markdown text.
+ * @returns Plain text.
+ */
+export const getChannelMention = (
+  id: string,
+  context: Context,
+  label = "",
+): string => {
+  const channel = context.channels.get(id);
+  return `#${channel?.name || label || id}`;
+};
+
+/**
+ * Create the mention of the channel. e.g. `<code>#channel</code>`
+ * @param id Identifier of the channel.
+ * @param context Data referenced when converting.
+ * @param label Alternative name used when the channel is not found.
+ * @returns HTML text.
  */
 export const createChannelMention = (
   id: string,
   context: Context,
   label = "",
 ): string => {
-  const channel = context.channels.get(id);
-  return createCode(`#${channel?.name || label || id}`);
+  return createCode(getChannelMention(id, context, label));
 };
 
 /**
- * Create the special mention. e.g. `@here`, `@channel`, `@everyone`, user group.
+ * Get the text of the special mention. e.g. `@here`, `@channel`, `@everyone`, user group.
  * @param name Name of the target.
- * @returns Markdown text.
+ * @returns Plain text.
+ */
+export const getSpecialMention = (name: string): string => {
+  return `@${name.replace(/^@/, "")}`;
+};
+
+/**
+ * Create the special mention. e.g. `<code>@here</code>`
+ * @param name Name of the target.
+ * @returns HTML text.
  */
 export const createSpecialMention = (name: string): string => {
-  return createCode(`@${name.replace(/^@/, "")}`);
+  return createCode(getSpecialMention(name));
 };
 
 /**
