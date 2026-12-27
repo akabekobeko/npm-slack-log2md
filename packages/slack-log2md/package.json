@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "author": "akabeko (http://akabeko.me/)",
   "license": "MIT",
-  "homepage": "https://github.com/akabekobeko/npm-slack-log2md#readme",
+  "homepage": "https://github.com/akabekobeko/npm-slack-log2md/tree/main/packages/slack-log2md#readme",
   "engines": {
     "node": ">= 24"
   },
@@ -35,14 +35,13 @@
     "url": "https://github.com/akabekobeko/npm-slack-log2md/issues"
   },
   "scripts": {
-    "test": "vitest",
-    "start": "pnpm run watch",
-    "tsc": "tsc --noEmit",
     "build": "tsc",
     "watch": "tsc -w",
-    "prepare": "pnpm run build",
-    "prepack": "node -e \"for (const f of ['README.md', 'LICENSE']) fs.copyFileSync('../../' + f, f)\"",
-    "postpack": "node -e \"for (const f of ['README.md', 'LICENSE']) fs.rmSync(f, { force: true })\""
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "pnpm run clean && pnpm run build",
+    "tsc": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "emoji-toolkit": "^11.0.0"

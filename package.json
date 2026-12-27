@@ -10,9 +10,10 @@
   "packageManager": "pnpm@12.31.0",
   "scripts": {
     "test": "pnpm --filter slack-log2md run test",
+    "test:watch": "pnpm --filter slack-log2md run test:watch",
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "tsc": "pnpm --recursive run tsc",
+    "tsc": "pnpm run build && pnpm --recursive run tsc",
     "build": "pnpm --filter slack-log2md run build",
     "watch": "pnpm --filter slack-log2md run watch",
     "examples": "pnpm --filter examples-slack-log2md run sample:js && pnpm --filter examples-slack-log2md run sample:ts",
