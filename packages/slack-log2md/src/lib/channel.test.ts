@@ -5,7 +5,7 @@ import parseChannel from "./channel.js";
 describe("parseChannel", () => {
   test("Parse", () => {
     const values = JSON.parse(
-      readFileSync("../examples/data/channels.json", "utf8"),
+      readFileSync("../examples/sample/data/channels.json", "utf8"),
     ) as any[];
     const channel = parseChannel(values[0]);
 

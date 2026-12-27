@@ -4,9 +4,9 @@ import getMetadata from "./metadata.js";
 
 describe("getMetadata", () => {
   test("Metadata", async () => {
-    const users = await readUsers("../examples/data");
+    const users = await readUsers("../examples/sample/data");
     const messages = await readMessages(
-      "../examples/data/general/messages.json",
+      "../examples/sample/data/general/messages.json",
     );
 
     let data = getMetadata(messages[0], users);

@@ -4,7 +4,7 @@ import parseMessage from "./message.js";
 
 describe("parseMessage", () => {
   const values = JSON.parse(
-    readFileSync("../examples/data/general/messages.json", "utf8"),
+    readFileSync("../examples/sample/data/general/messages.json", "utf8"),
   ) as any[];
 
   test("Channel join", () => {

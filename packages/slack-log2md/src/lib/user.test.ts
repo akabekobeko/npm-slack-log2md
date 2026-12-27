@@ -5,7 +5,7 @@ import parseUser from "./user.js";
 describe("parseUser", () => {
   test("Parse", () => {
     const values = JSON.parse(
-      readFileSync("../examples/data/users.json", "utf8"),
+      readFileSync("../examples/sample/data/users.json", "utf8"),
     ) as any[];
     const user = parseUser(values[0]);
 

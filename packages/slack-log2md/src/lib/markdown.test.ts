@@ -4,10 +4,10 @@ import messagesToMarkdown from "./markdown.js";
 
 describe("messagesToMarkdown", () => {
   test("Create markdown", async () => {
-    const channels = await readChannels("../examples/data");
-    const users = await readUsers("../examples/data");
+    const channels = await readChannels("../examples/sample/data");
+    const users = await readUsers("../examples/sample/data");
     const messages = await readMessages(
-      "../examples/data/general/messages.json",
+      "../examples/sample/data/general/messages.json",
     );
     const actual = messagesToMarkdown(messages, channels, users, {
       addUniqueMessageId: false,
@@ -26,10 +26,10 @@ describe("messagesToMarkdown", () => {
   });
 
   test("With an unique identifier of message", async () => {
-    const channels = await readChannels("../examples/data");
-    const users = await readUsers("../examples/data");
+    const channels = await readChannels("../examples/sample/data");
+    const users = await readUsers("../examples/sample/data");
     const messages = await readMessages(
-      "../examples/data/general/messages.json",
+      "../examples/sample/data/general/messages.json",
     );
     const actual = messagesToMarkdown(messages, channels, users, {
       addUniqueMessageId: true,
