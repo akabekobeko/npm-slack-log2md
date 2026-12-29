@@ -31,7 +31,11 @@ export const escapeMarkdown = (text: string): string => {
     text
       .replace(/[\\`*_[\]~$]/g, "\\$&")
       // In the URL linked automatically by GFM, backslashes are displayed as they are, so prevent the link
-      .replace(/(?::(?=\/\/)|(?<=www)\.)(?=[^\s<]*\\)/g, "\\$&")
+      // The URL ends with ASCII whitespace or `<`, others such as the full-width space are part of it
+      .replace(
+        /(?::(?=\/\/)|(?<=www)\.)(?=[^ \t\n\v\f\r\u2028\u2029<]*\\)/g,
+        "\\$&",
+      )
   );
 };
 

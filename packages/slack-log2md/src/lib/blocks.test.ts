@@ -71,6 +71,24 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Escape the URL followed by the non-ASCII whitespace", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [
+            text("http://localhost/a\u3000b_c http://localhost/d\u00a0e_f"),
+          ],
+        }),
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("http://localhost/a b_c\nhttp://localhost/d\te_f")],
+        }),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>http\\://localhost/a\u3000b\\_c http\\://localhost/d\u00a0e\\_f</pre><pre>http://localhost/a b\\_c<br>http://localhost/d\te\\_f</pre>",
+      );
+    });
+
     test("Escape the URL split into the elements", () => {
       const blocks = [
         richText({
