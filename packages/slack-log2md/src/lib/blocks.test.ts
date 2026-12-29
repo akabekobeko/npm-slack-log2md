@@ -57,6 +57,61 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Escape the URL in the plain text", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [
+            text("curl http://localhost:3000/a_b https://example.com/"),
+          ],
+        }),
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("www.example.com/a_b www.example.com/")],
+        }),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>curl http\\://localhost:3000/a\\_b https://example.com/</pre><pre>www\\.example.com/a\\_b www.example.com/</pre>",
+      );
+    });
+
+    test("Escape the URL followed by the non-ASCII whitespace", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [
+            text("http://localhost/a\u3000b_c http://localhost/d\u00a0e_f"),
+          ],
+        }),
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("http://localhost/a b_c\nhttp://localhost/d\te_f")],
+        }),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>http\\://localhost/a\u3000b\\_c http\\://localhost/d\u00a0e\\_f</pre><pre>http://localhost/a b\\_c<br>http://localhost/d\te\\_f</pre>",
+      );
+    });
+
+    test("Escape the URL split into the elements", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("curl http://localhost:3000/api/get"), text("_user")],
+        }),
+        richText(
+          section(
+            text("http://localhost/a", { bold: true }),
+            text("_b", { bold: true }),
+            text("_c"),
+          ),
+        ),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>curl http\\://localhost:3000/api/get\\_user</pre><strong>http\\://localhost/a\\_b</strong>\\_c",
+      );
+    });
+
     test("Style", () => {
       const blocks = [
         richText(

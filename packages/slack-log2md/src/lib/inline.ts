@@ -22,12 +22,22 @@ const SKIN_TONES: Record<string, number> = {
 
 /**
  * Escape the special characters of Markdown so that they are displayed as they are.
+ * `://` and `www.` of the URL containing the escaped characters are also escaped, so it is not linked.
  * Characters of HTML are not escaped, use it for the text in which they are already escaped.
  * @param text Text.
  * @returns Escaped text.
  */
 export const escapeMarkdown = (text: string): string => {
-  return text.replace(/[\\`*_[\]~$]/g, "\\$&");
+  return (
+    text
+      .replace(/[\\`*_[\]~$]/g, "\\$&")
+      // In the URL linked automatically by GFM, backslashes are displayed as they are, so prevent the link
+      // The URL ends with ASCII whitespace or `<`, others such as the full-width space are part of it
+      .replace(
+        /(?::(?=\/\/)|(?<=www)\.)(?=[^ \t\n\v\f\r\u2028\u2029<]*\\)/g,
+        "\\$&",
+      )
+  );
 };
 
 /**
