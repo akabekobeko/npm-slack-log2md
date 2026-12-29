@@ -71,6 +71,25 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Escape the URL split into the elements", () => {
+      const blocks = [
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("curl http://localhost:3000/api/get"), text("_user")],
+        }),
+        richText(
+          section(
+            text("http://localhost/a", { bold: true }),
+            text("_b", { bold: true }),
+            text("_c"),
+          ),
+        ),
+      ];
+      expect(blocksToMarkdown(blocks, context)).toBe(
+        "<pre>curl http\\://localhost:3000/api/get\\_user</pre><strong>http\\://localhost/a\\_b</strong>\\_c",
+      );
+    });
+
     test("Style", () => {
       const blocks = [
         richText(

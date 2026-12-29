@@ -168,6 +168,46 @@ const convertInlineElement = (element: any, context: Context): string => {
 };
 
 /**
+ * Check whether the styles of the rich text elements are the same.
+ * @param a Style.
+ * @param b Style.
+ * @returns `true` if they are the same.
+ */
+const isSameStyle = (a: any, b: any): boolean => {
+  return ["code", "bold", "italic", "strike"].every(
+    (key) => !!a?.[key] === !!b?.[key],
+  );
+};
+
+/**
+ * Merge the consecutive text elements of the same style into one.
+ * The escape depends on the following characters, so the text split into the elements must be escaped at once.
+ * e.g. `http://localhost/get` and `_user`
+ * @param elements Elements.
+ * @returns Merged elements.
+ */
+const mergeTextElements = (elements: any[]): any[] => {
+  const merged: any[] = [];
+  for (const element of elements) {
+    const last = merged[merged.length - 1];
+    if (
+      element?.type === "text" &&
+      last?.type === "text" &&
+      isSameStyle(element.style, last.style)
+    ) {
+      merged[merged.length - 1] = {
+        ...last,
+        text: String(last.text ?? "") + String(element.text ?? ""),
+      };
+    } else {
+      merged.push(element);
+    }
+  }
+
+  return merged;
+};
+
+/**
  * Convert the inline elements of the rich text.
  * @param elements Elements.
  * @param context Data referenced when converting.
@@ -178,7 +218,7 @@ const convertInlineElements = (elements: any, context: Context): string => {
     return "";
   }
 
-  return elements
+  return mergeTextElements(elements)
     .map((element) => convertInlineElement(element, context))
     .join("");
 };
