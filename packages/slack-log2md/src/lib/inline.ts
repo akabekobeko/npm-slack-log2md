@@ -22,6 +22,7 @@ const SKIN_TONES: Record<string, number> = {
 
 /**
  * Escape the special characters of Markdown so that they are displayed as they are.
+ * `://` and `www.` of the URL containing the escaped characters are also escaped, so it is not linked.
  * Characters of HTML are not escaped, use it for the text in which they are already escaped.
  * @param text Text.
  * @returns Escaped text.
