@@ -119,6 +119,16 @@ describe("mrkdwnToMarkdown", () => {
       "<code>curl https\\://example.com/a\\_b</code> <code>www\\.example.com/a\\_b</code>",
     );
 
+    // The URL containing the character references is not linked automatically
+    expect(
+      mrkdwnToMarkdown(
+        "`curl <https://example.com/?a=1&amp;b=2>` `&lt;https://example.com/&gt;`",
+        context,
+      ),
+    ).toBe(
+      "<code>curl https\\://example.com/?a=1&amp;b=2</code> <code>&lt;https://example.com/&gt;</code>",
+    );
+
     // The quote and the style span the inline code
     expect(mrkdwnToMarkdown("&gt; A `b` C\n*D `e` F*", context)).toBe(
       "<blockquote>A <code>b</code> C</blockquote><strong>D <code>e</code> F</strong>",
