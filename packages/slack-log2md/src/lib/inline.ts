@@ -77,6 +77,16 @@ const escapeUrl = (text: string): string => {
 };
 
 /**
+ * Escape `://` and `www.` of the URLs in the text so that they are not linked automatically by GFM.
+ * The target is the URL containing backslashes or the character references of HTML, others are linked.
+ * @param text Text in which the characters of Markdown and HTML are escaped.
+ * @returns Escaped text.
+ */
+export const escapeUrls = (text: string): string => {
+  return text.replace(URL_CANDIDATE, escapeUrl);
+};
+
+/**
  * Escape the special characters of Markdown so that they are displayed as they are.
  * `://` and `www.` of the URL containing the escaped characters or the character references of HTML are also escaped, so it is not linked.
  * Characters of HTML are not escaped, use it for the text in which they are already escaped.
@@ -84,9 +94,7 @@ const escapeUrl = (text: string): string => {
  * @returns Escaped text.
  */
 export const escapeMarkdown = (text: string): string => {
-  return text
-    .replace(/[\\`*_[\]~$]/g, "\\$&")
-    .replace(URL_CANDIDATE, escapeUrl);
+  return escapeUrls(text.replace(/[\\`*_[\]~$]/g, "\\$&"));
 };
 
 /**

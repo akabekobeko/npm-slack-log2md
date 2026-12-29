@@ -47,6 +47,44 @@ describe("mrkdwnToMarkdown", () => {
     );
   });
 
+  test("Name of the mention in the code", () => {
+    // The names are not escaped by Slack, unlike the text
+    const unsafe: Context = {
+      channels: new Map([
+        [
+          "C1",
+          parseChannel({ id: "C1", name: "<b>&x", purpose: {}, topic: {} }),
+        ],
+      ]),
+      users: new Map([
+        [
+          "U1",
+          parseUser({
+            id: "U1",
+            profile: { display_name: "<img src=x onerror=alert(1)>" },
+          }),
+        ],
+      ]),
+    };
+    expect(
+      mrkdwnToMarkdown("`<@U1> <#C1> <@U2|a&amp;b>` ```<@U1>``` <@U1>", unsafe),
+    ).toBe(
+      "<code>@&lt;img src=x onerror=alert(1)&gt; #&lt;b&gt;&amp;x @a&amp;b</code> <pre>@&lt;img src=x onerror=alert(1)&gt;</pre> <code>@&lt;img src=x onerror=alert(1)&gt;</code>",
+    );
+  });
+
+  test("URL in the plain text", () => {
+    // The escaped URL is not linked automatically, the link of Slack is not changed
+    expect(
+      mrkdwnToMarkdown(
+        "https://example.com/[a] https://example.com/?a=1&amp;b=2 https://example.com/ <https://example.com/[b]> <!date^1|https://example.com/[c]>",
+        context,
+      ),
+    ).toBe(
+      "https\\://example.com/\\[a\\] https\\://example.com/?a=1&amp;b=2 https://example.com/ <https://example.com/[b]> https\\://example.com/\\[c\\]",
+    );
+  });
+
   test("Unclosed HTML tag", () => {
     // `<` other than the markup of Slack is not the start of the HTML tag
     expect(

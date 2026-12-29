@@ -5,6 +5,7 @@ import {
   createSpecialMention,
   createUserMention,
   escapeMarkdown,
+  escapeUrls,
   getChannelMention,
   getSpecialMention,
   getUserMention,
@@ -72,6 +73,19 @@ const parseMarkup = (inner: string): Markup | undefined => {
 };
 
 /**
+ * Escape the characters of HTML in the name of the mention displayed in the code.
+ * The name of the user and the channel is not escaped, but the label in the text is already escaped by Slack.
+ * @param text Text of the mention.
+ * @returns Escaped text.
+ */
+const escapeCodeMention = (text: string): string => {
+  return text
+    .replace(/&(?!#?[a-zA-Z0-9]+;)/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+};
+
+/**
  * Replace the markups enclosed in `<>` of the mrkdwn.
  * `<` other than the markup and the characters of the Markdown link are escaped, they are not the HTML tag and the link in Slack.
  * @param text Text.
@@ -89,21 +103,25 @@ const replaceMarkups = (
     return isCode ? str : str.replace(/[\\[\]]/g, "\\$&");
   };
 
-  return text.replace(/<([^<>\n]+)>|[<\\[\]]/g, (match, inner?: string) => {
-    if (inner === undefined) {
-      return match === "<" ? "&lt;" : escapeLink(match);
-    }
+  // The URL in the text is linked automatically, so the escaped one is prevented from being linked
+  const escapePlain = (str: string): string => {
+    const escaped = escapeLink(str.replace(/</g, "&lt;"));
+    return isCode ? escaped : escapeUrls(escaped);
+  };
 
+  const replaceMarkup = (inner: string): string => {
     const markup = parseMarkup(inner);
     switch (markup?.type) {
       case "user":
         return isCode
-          ? getUserMention(markup.id, context, markup.label)
+          ? escapeCodeMention(getUserMention(markup.id, context, markup.label))
           : createUserMention(markup.id, context, markup.label);
 
       case "channel":
         return isCode
-          ? getChannelMention(markup.id, context, markup.label)
+          ? escapeCodeMention(
+              getChannelMention(markup.id, context, markup.label),
+            )
           : createChannelMention(markup.id, context, markup.label);
 
       case "special":
@@ -112,7 +130,7 @@ const replaceMarkups = (
           : createSpecialMention(markup.name);
 
       case "text":
-        return escapeLink(markup.text);
+        return escapePlain(markup.text);
 
       case "link":
         return isCode
@@ -121,9 +139,19 @@ const replaceMarkups = (
 
       default:
         // Not the markup of Slack, so display it as it is
-        return `&lt;${escapeLink(inner)}&gt;`;
+        return `&lt;${escapePlain(inner)}&gt;`;
     }
-  });
+  };
+
+  let result = "";
+  let index = 0;
+  for (const match of text.matchAll(/<([^<>\n]+)>/g)) {
+    result += escapePlain(text.slice(index, match.index));
+    result += replaceMarkup(match[1]);
+    index = match.index + match[0].length;
+  }
+
+  return result + escapePlain(text.slice(index));
 };
 
 /**
