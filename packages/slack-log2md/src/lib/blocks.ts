@@ -105,7 +105,8 @@ const convertEmoji = (element: any): string => {
       .map((value: string) => Number.parseInt(value, 16));
     if (codePoints.every((value: number) => Number.isInteger(value))) {
       try {
-        return String.fromCodePoint(...codePoints);
+        // The code points are not limited to the Emoji, e.g. `3c` is `<`
+        return escapeText(String.fromCodePoint(...codePoints));
       } catch {
         // Invalid code point, so get it from the name
       }

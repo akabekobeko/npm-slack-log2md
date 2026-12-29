@@ -75,6 +75,63 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Do not link the unsafe URL", () => {
+      const link = (url: string, text?: string) => {
+        return text === undefined
+          ? { type: "link", url }
+          : { type: "link", url, text };
+      };
+
+      // The URL without a scheme is the HTML tag in `<>`
+      expect(
+        blocksToMarkdown(
+          [
+            richText(
+              section(link("script"), text("alert(1)"), link("/script")),
+            ),
+          ],
+          context,
+        ),
+      ).toBe("scriptalert(1)/script");
+
+      expect(
+        blocksToMarkdown(
+          [
+            richText(
+              section(
+                link("javascript:alert(1)", "Click"),
+                link("javascript:alert(1)"),
+                link("https://example.com/"),
+              ),
+            ),
+          ],
+          context,
+        ),
+      ).toBe("Clickjavascript:alert(1)<https://example.com/>");
+    });
+
+    test("Escape the characters of the Emoji", () => {
+      const emoji = (name: string, unicode: string) => {
+        return { type: "emoji", name, unicode };
+      };
+
+      // The code points are not limited to the Emoji
+      expect(
+        blocksToMarkdown(
+          [
+            richText(
+              section(
+                emoji("x", "3c-73-3e"),
+                emoji("+1", "1f44d"),
+                emoji("keycap_star", "2a-fe0f-20e3"),
+              ),
+            ),
+          ],
+          context,
+        ),
+      ).toBe("&lt;s&gt;👍\\*\ufe0f\u20e3");
+    });
+
     test("Escape the URL containing the characters of HTML", () => {
       const pre = (...lines: string[]) => {
         return richText({
