@@ -21,29 +21,60 @@ const SKIN_TONES: Record<string, number> = {
 };
 
 /**
- * Characters at which the URL linked automatically by GFM ends.
+ * Text separated by the characters at which the URL linked automatically by GFM ends.
  * ASCII whitespace or `<`, others such as the full-width space are part of the URL.
  * The line separators are also the end, because they are converted to `<br>`.
  */
-const URL_END = " \\t\\n\\v\\f\\r\\u2028\\u2029<";
+const URL_CANDIDATE = /[^ \t\n\v\f\r\u2028\u2029<]+/g;
 
-/** Character reference of HTML, e.g. `&amp;` */
-const CHAR_REF = "&#?[a-zA-Z0-9]+;";
-
-/**
- * Character references at the end of the URL, they are excluded from the link by GFM.
- * e.g. `&gt;` of `&lt;https://example.com/&gt;`
- */
-const TRAILING_CHAR_REFS = `(?:[?!.,:'"]|&[a-zA-Z0-9]+;)*(?:[${URL_END}]|$)`;
+/** Punctuations at the end of the URL, they are excluded from the link by GFM. */
+const TRAILING_PUNCTUATIONS = "?!.,:'\"";
 
 /**
- * `://` and `www.` of the URL to be prevented from being linked automatically by GFM.
- * In the linked URL, backslashes and character references are displayed as they are.
+ * Get the length of the text excluding the punctuations and the character references at the end.
+ * They are excluded from the link by GFM. e.g. `&gt;` of `&lt;https://example.com/&gt;`
+ * @param text Text.
+ * @returns Length.
  */
-const URL_TO_UNLINK = new RegExp(
-  `(?::(?=//)|(?<=www)\\.)(?=[^${URL_END}]*(?:\\\\|${CHAR_REF}(?!${TRAILING_CHAR_REFS})))`,
-  "g",
-);
+const getLengthWithoutTrailing = (text: string): number => {
+  let end = text.length;
+  while (0 < end) {
+    if (TRAILING_PUNCTUATIONS.includes(text[end - 1])) {
+      end -= 1;
+      continue;
+    }
+
+    const start = text[end - 1] === ";" ? text.lastIndexOf("&", end - 1) : -1;
+    if (start < 0 || !/^&[a-zA-Z0-9]+;$/.test(text.slice(start, end))) {
+      break;
+    }
+
+    end = start;
+  }
+
+  return end;
+};
+
+/**
+ * Escape `://` and `www.` of the URL so that it is not linked automatically by GFM.
+ * In the linked URL, backslashes and character references of HTML are displayed as they are.
+ * The URL is scanned only once, because the text may be long.
+ * @param text Text separated by the end of the URL.
+ * @returns Escaped text.
+ */
+const escapeUrl = (text: string): string => {
+  // The last position of the backslash or the character reference displayed as it is
+  let last = text.lastIndexOf("\\");
+  const linked = text.slice(0, getLengthWithoutTrailing(text));
+  for (const match of linked.matchAll(/&#?[a-zA-Z0-9]+;/g)) {
+    last = Math.max(last, match.index);
+  }
+
+  return last < 0
+    ? text
+    : text.slice(0, last).replace(/:(?=\/\/)|(?<=www)\./g, "\\$&") +
+        text.slice(last);
+};
 
 /**
  * Escape the special characters of Markdown so that they are displayed as they are.
@@ -53,7 +84,9 @@ const URL_TO_UNLINK = new RegExp(
  * @returns Escaped text.
  */
 export const escapeMarkdown = (text: string): string => {
-  return text.replace(/[\\`*_[\]~$]/g, "\\$&").replace(URL_TO_UNLINK, "\\$&");
+  return text
+    .replace(/[\\`*_[\]~$]/g, "\\$&")
+    .replace(URL_CANDIDATE, escapeUrl);
 };
 
 /**
