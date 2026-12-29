@@ -73,6 +73,7 @@ const parseMarkup = (inner: string): Markup | undefined => {
 
 /**
  * Replace the markups enclosed in `<>` of the mrkdwn.
+ * `<` other than the markup and the characters of the Markdown link are escaped, they are not the HTML tag and the link in Slack.
  * @param text Text.
  * @param context Data referenced when converting.
  * @param isCode `true` if the text is a code. The markups are replaced to the plain text as displayed in Slack.
@@ -83,7 +84,16 @@ const replaceMarkups = (
   context: Context,
   isCode: boolean,
 ): string => {
-  return text.replace(/<([^<>\n]+)>/g, (_, inner: string) => {
+  // The code is escaped by `escapeMarkdown` after replacing
+  const escapeLink = (str: string): string => {
+    return isCode ? str : str.replace(/[\\[\]]/g, "\\$&");
+  };
+
+  return text.replace(/<([^<>\n]+)>|[<\\[\]]/g, (match, inner?: string) => {
+    if (inner === undefined) {
+      return match === "<" ? "&lt;" : escapeLink(match);
+    }
+
     const markup = parseMarkup(inner);
     switch (markup?.type) {
       case "user":
@@ -102,16 +112,16 @@ const replaceMarkups = (
           : createSpecialMention(markup.name);
 
       case "text":
-        return markup.text;
+        return escapeLink(markup.text);
 
       case "link":
         return isCode
           ? markup.label || markup.url
-          : createLink(markup.url, markup.label.replace(/[\\[\]]/g, "\\$&"));
+          : createLink(markup.url, escapeLink(markup.label));
 
       default:
         // Not the markup of Slack, so display it as it is
-        return `&lt;${inner}&gt;`;
+        return `&lt;${escapeLink(inner)}&gt;`;
     }
   });
 };
@@ -144,7 +154,7 @@ const replaceBlockquote = (text: string): string => {
  * These must be separated from the word, e.g. `2*3*4` is not bold.
  */
 const BEFORE_STYLE = "(^|[\\s([{>、。「『（])";
-const AFTER_STYLE = "(?=$|[\\s)\\]}<.,:;!?、。」』）])";
+const AFTER_STYLE = "(?=$|[\\s)\\]}<.,:;!?\\\\、。」』）])";
 
 /**
  * Replace the bold (`*text*`) and the strikethrough (`~text~`) to HTML tags.

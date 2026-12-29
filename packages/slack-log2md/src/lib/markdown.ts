@@ -2,6 +2,7 @@ import blocksToMarkdown from "./blocks.js";
 import type { Channel } from "./channel.js";
 import {
   type Context,
+  createImage,
   createLink,
   escapeTableCell,
   escapeText,
@@ -29,8 +30,7 @@ const createFileLinks = (files: File[]): string => {
       .filter((file) => file.permalink !== "")
       .map((file) => {
         const url = unescapeStr(file.permalink);
-        const label = file.title || file.name;
-        return label === "" ? url : createLink(url, escapeText(label));
+        return createLink(url, escapeText(file.title || file.name));
       })
       .join("<br>")
   );
@@ -65,8 +65,8 @@ const createAttachementValue = (
   if (body !== "") {
     lines.push(body);
   } else if (attachement.fallback && !attachement.title) {
-    // `fallback` is plain text, but escaped the backslash
-    lines.push(unescapeStr(attachement.fallback));
+    // `fallback` is plain text, but escaped the backslash and may contain the link of mrkdwn
+    lines.push(mrkdwnToMarkdown(unescapeStr(attachement.fallback), context));
   }
 
   for (const field of attachement.fields) {
@@ -141,9 +141,11 @@ const messagesToMarkdown = (
   let md = "|Time (UTC)|Icon|Name|Message|\n|---|---|---|---|\n";
   for (const message of messages) {
     const metadata = getMetadata(message, users);
-    const { id, time, imageURL } = metadata;
-    const username = escapeTableCell(metadata.username);
-    const image = imageURL === "" ? "" : `![](${imageURL})`;
+    const { time, imageURL } = metadata;
+    // `ts` is the number, but it is output as the attribute of HTML
+    const id = metadata.id.replace(/[^\w.-]/g, "");
+    const username = escapeTableCell(escapeText(metadata.username));
+    const image = createImage(imageURL);
     const body = escapeTableCell(createBody(message, context));
     if (options.addUniqueMessageId) {
       md += `|<span id="${id}">${time}</span>|${image}|${username}|${body}|\n`;

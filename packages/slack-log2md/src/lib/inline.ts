@@ -121,19 +121,55 @@ const createCode = (text: string): string => {
   return `<code>${escapeText(text)}</code>`;
 };
 
+/** Schemes of the URL that runs a script when it is opened. */
+const UNSAFE_SCHEMES = ["javascript", "vbscript", "data"];
+
+/**
+ * Check whether the URL can be output as a link.
+ * The URL without a scheme is also unsafe, because it is the HTML tag in `<>`. e.g. `<script>`
+ * @param url URL.
+ * @returns `true` if it is safe.
+ */
+const isSafeUrl = (url: string): boolean => {
+  const scheme = /^([a-z][a-z0-9+.-]{1,31}):/i.exec(url)?.[1].toLowerCase();
+  return scheme !== undefined && !UNSAFE_SCHEMES.includes(scheme);
+};
+
+/**
+ * Encode the characters of the URL that end the destination of the Markdown link.
+ * @param url URL.
+ * @returns Encoded URL.
+ */
+const encodeUrl = (url: string): string => {
+  return url.replace(
+    /[\s()<>|\\]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`,
+  );
+};
+
 /**
  * Create the Markdown link.
+ * The unsafe URL is not linked, the label or the URL is displayed as a text.
  * @param url URL.
  * @param label Label, it must be escaped as Markdown. If omitted, the URL is displayed.
  * @returns Markdown text.
  */
 export const createLink = (url: string, label = ""): string => {
-  const dest = url.replace(
-    /[\s()<>|\\]/g,
-    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`,
-  );
+  if (!isSafeUrl(url)) {
+    return label === "" ? escapeText(url) : label;
+  }
 
+  const dest = encodeUrl(url);
   return label === "" || label === url ? `<${dest}>` : `[${label}](${dest})`;
+};
+
+/**
+ * Create the Markdown image.
+ * @param url URL of the image.
+ * @returns Markdown text. Empty string if the URL is not HTTP(S).
+ */
+export const createImage = (url: string): string => {
+  return /^https?:\/\//i.test(url) ? `![](${encodeUrl(url)})` : "";
 };
 
 /**

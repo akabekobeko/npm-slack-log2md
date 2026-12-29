@@ -14,6 +14,49 @@ const context: Context = {
 };
 
 describe("mrkdwnToMarkdown", () => {
+  test("Unsafe link", () => {
+    // The URL that runs a script is not linked
+    expect(
+      mrkdwnToMarkdown(
+        "<javascript:alert(1)|Click> <JavaScript:alert(1)> <data:text/html,x|Data> <file://server/share|Share>",
+        context,
+      ),
+    ).toBe("Click JavaScript:alert(1) Data [Share](file://server/share)");
+
+    // The link and the image of Markdown are not those of Slack, so they are displayed as they are
+    expect(
+      mrkdwnToMarkdown(
+        "[x](javascript:alert(1)) ![](https://example.com/a.png) a\\b",
+        context,
+      ),
+    ).toBe(
+      "\\[x\\](javascript:alert(1)) !\\[\\](https://example.com/a.png) a\\\\b",
+    );
+    expect(
+      mrkdwnToMarkdown(
+        "<!date^1|[x](https://example.com/)> <[y](https://example.com/)>",
+        context,
+      ),
+    ).toBe(
+      "\\[x\\](https://example.com/) &lt;\\[y\\](https://example.com/)&gt;",
+    );
+
+    // The style is applied even if it is enclosed in the escaped characters
+    expect(mrkdwnToMarkdown("[*bold*] *bold*\\", context)).toBe(
+      "\\[<strong>bold</strong>\\] <strong>bold</strong>\\\\",
+    );
+  });
+
+  test("Unclosed HTML tag", () => {
+    // `<` other than the markup of Slack is not the start of the HTML tag
+    expect(
+      mrkdwnToMarkdown("<img src=x onerror=alert(1)\n> a < b", context),
+    ).toBe("&lt;img src=x onerror=alert(1)<br>> a &lt; b");
+    expect(mrkdwnToMarkdown("`[x](y) <a` ```<b [z]```", context)).toBe(
+      "<code>\\[x\\](y) &lt;a</code> <pre>&lt;b \\[z\\]</pre>",
+    );
+  });
+
   test("User", () => {
     expect(mrkdwnToMarkdown("<@U1> <@U1|bob>", context)).toBe(
       "<code>@alice</code> <code>@alice</code>",
