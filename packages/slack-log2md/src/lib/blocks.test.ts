@@ -75,6 +75,49 @@ describe("blocksToMarkdown", () => {
       );
     });
 
+    test("Escape the URL containing the characters of HTML", () => {
+      const pre = (...lines: string[]) => {
+        return richText({
+          type: "rich_text_preformatted",
+          elements: [text(lines.join("\n"))],
+        });
+      };
+
+      // The character references in the URL are displayed as they are, so it is not linked
+      expect(
+        blocksToMarkdown(
+          [
+            pre(
+              "curl https://example.com/?a=1&b=2",
+              "https://example.com/<id>",
+              "www.example.com/?a=1&b=2",
+              "https://example.com/a>\u3000b",
+              "https://example.com/(a>)",
+            ),
+          ],
+          context,
+        ),
+      ).toBe(
+        "<pre>curl https\\://example.com/?a=1&amp;b=2<br>https\\://example.com/&lt;id&gt;<br>www\\.example.com/?a=1&amp;b=2<br>https\\://example.com/a&gt;\u3000b<br>https\\://example.com/(a&gt;)</pre>",
+      );
+
+      // The character references at the end of the URL are excluded from the link, so it is linked
+      expect(
+        blocksToMarkdown(
+          [
+            pre(
+              "<https://example.com/> https://example.com/a>>.",
+              'https://example.com/b>">',
+              "https://example.com/c&",
+            ),
+          ],
+          context,
+        ),
+      ).toBe(
+        '<pre>&lt;https://example.com/&gt; https://example.com/a&gt;&gt;.<br>https://example.com/b&gt;"&gt;<br>https://example.com/c&amp;</pre>',
+      );
+    });
+
     test("Escape the URL followed by the non-ASCII whitespace", () => {
       const blocks = [
         richText({

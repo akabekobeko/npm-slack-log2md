@@ -21,23 +21,72 @@ const SKIN_TONES: Record<string, number> = {
 };
 
 /**
+ * Text separated by the characters at which the URL linked automatically by GFM ends.
+ * ASCII whitespace or `<`, others such as the full-width space are part of the URL.
+ * The line separators are also the end, because they are converted to `<br>`.
+ */
+const URL_CANDIDATE = /[^ \t\n\v\f\r\u2028\u2029<]+/g;
+
+/** Punctuations at the end of the URL, they are excluded from the link by GFM. */
+const TRAILING_PUNCTUATIONS = "?!.,:'\"";
+
+/**
+ * Get the length of the text excluding the punctuations and the character references at the end.
+ * They are excluded from the link by GFM. e.g. `&gt;` of `&lt;https://example.com/&gt;`
+ * @param text Text.
+ * @returns Length.
+ */
+const getLengthWithoutTrailing = (text: string): number => {
+  let end = text.length;
+  while (0 < end) {
+    if (TRAILING_PUNCTUATIONS.includes(text[end - 1])) {
+      end -= 1;
+      continue;
+    }
+
+    const start = text[end - 1] === ";" ? text.lastIndexOf("&", end - 1) : -1;
+    if (start < 0 || !/^&[a-zA-Z0-9]+;$/.test(text.slice(start, end))) {
+      break;
+    }
+
+    end = start;
+  }
+
+  return end;
+};
+
+/**
+ * Escape `://` and `www.` of the URL so that it is not linked automatically by GFM.
+ * In the linked URL, backslashes and character references of HTML are displayed as they are.
+ * The URL is scanned only once, because the text may be long.
+ * @param text Text separated by the end of the URL.
+ * @returns Escaped text.
+ */
+const escapeUrl = (text: string): string => {
+  // The last position of the backslash or the character reference displayed as it is
+  let last = text.lastIndexOf("\\");
+  const linked = text.slice(0, getLengthWithoutTrailing(text));
+  for (const match of linked.matchAll(/&#?[a-zA-Z0-9]+;/g)) {
+    last = Math.max(last, match.index);
+  }
+
+  return last < 0
+    ? text
+    : text.slice(0, last).replace(/:(?=\/\/)|(?<=www)\./g, "\\$&") +
+        text.slice(last);
+};
+
+/**
  * Escape the special characters of Markdown so that they are displayed as they are.
- * `://` and `www.` of the URL containing the escaped characters are also escaped, so it is not linked.
+ * `://` and `www.` of the URL containing the escaped characters or the character references of HTML are also escaped, so it is not linked.
  * Characters of HTML are not escaped, use it for the text in which they are already escaped.
  * @param text Text.
  * @returns Escaped text.
  */
 export const escapeMarkdown = (text: string): string => {
-  return (
-    text
-      .replace(/[\\`*_[\]~$]/g, "\\$&")
-      // In the URL linked automatically by GFM, backslashes are displayed as they are, so prevent the link
-      // The URL ends with ASCII whitespace or `<`, others such as the full-width space are part of it
-      .replace(
-        /(?::(?=\/\/)|(?<=www)\.)(?=[^ \t\n\v\f\r\u2028\u2029<]*\\)/g,
-        "\\$&",
-      )
-  );
+  return text
+    .replace(/[\\`*_[\]~$]/g, "\\$&")
+    .replace(URL_CANDIDATE, escapeUrl);
 };
 
 /**
