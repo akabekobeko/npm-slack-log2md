@@ -65,9 +65,13 @@ describe("blocksToMarkdown", () => {
             text("curl http://localhost:3000/a_b https://example.com/"),
           ],
         }),
+        richText({
+          type: "rich_text_preformatted",
+          elements: [text("www.example.com/a_b www.example.com/")],
+        }),
       ];
       expect(blocksToMarkdown(blocks, context)).toBe(
-        "<pre>curl http\\://localhost:3000/a\\_b https://example.com/</pre>",
+        "<pre>curl http\\://localhost:3000/a\\_b https://example.com/</pre><pre>www\\.example.com/a\\_b www.example.com/</pre>",
       );
     });
 
