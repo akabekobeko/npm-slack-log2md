@@ -1,7 +1,7 @@
 {
   "name": "slack-log2md",
   "description": "Slack log file (JSON) to Markdown.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "akabeko (http://akabeko.me/)",
   "license": "MIT",
   "homepage": "https://github.com/akabekobeko/npm-slack-log2md/tree/main/packages/slack-log2md#readme",
